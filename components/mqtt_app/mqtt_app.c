@@ -24,6 +24,7 @@ extern void mqtt_publish_full_status(esp_mqtt_client_handle_t client);
 extern void mqtt_publish_alarm(esp_mqtt_client_handle_t client, const alarm_entry_t *alarm);
 extern void mqtt_publish_online(esp_mqtt_client_handle_t client);
 extern void mqtt_publish_diagnostics(esp_mqtt_client_handle_t client);
+extern void mqtt_publish_config_snapshot(esp_mqtt_client_handle_t client, const char *section);
 extern void mqtt_subscribe_all(esp_mqtt_client_handle_t client);
 extern void mqtt_subscribe_handle_message(const char *topic, int topic_len,
                                            const char *data, int data_len);
@@ -32,6 +33,8 @@ extern void mqtt_subscribe_handle_message(const char *topic, int topic_len,
 static esp_mqtt_client_handle_t s_client = NULL;
 static TaskHandle_t s_task_handle = NULL;
 static volatile bool s_connected = false;
+static volatile bool s_sync_requested = false;
+static volatile bool s_config_publish_requested = false;
 
 /* Phase-2 (H-6): сериализация stop/start/reconnect.
  * httpd может одновременно получить два POST /api/v1/config/mqtt — без mutex'а
@@ -118,16 +121,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         /* Снимаем аварию отключения (если была) */
         alarm_clear(ALARM_MQTT_DISCONNECT);
 
-        /* C-4: после reconnect перепубликовать активные аварии — иначе
-         * подписчики (HMI/диспетчер) видят устаревшее состояние, т.к.
-         * ro_plant/alarms не retained. Должно идти ПОСЛЕ alarm_clear, чтобы
-         * только что снятая ALARM_MQTT_DISCONNECT не попала в снапшот. */
-        republish_active_alarms();
-
-        /* Будим задачу для немедленной публикации */
-        if (s_task_handle) {
-            xTaskNotifyGive(s_task_handle);
-        }
+        /* Публикация выполняется только из MQTT task: полный status/config
+         * и активные аварии для подключившихся клиентов. */
+        mqtt_app_request_sync();
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -159,6 +155,7 @@ static void mqtt_task(void *arg)
     const config_mqtt_t *cfg = &config_manager_get()->mqtt;
     TickType_t interval = pdMS_TO_TICKS(cfg->publish_interval_s * 1000);
     int diag_counter = 0;
+    uint32_t last_config_revision = UINT32_MAX;
 
     while (1) {
         /* Ждём уведомления или таймаута (интервал публикации) */
@@ -170,6 +167,19 @@ static void mqtt_task(void *arg)
 
         if (!s_connected || !s_client) {
             continue;
+        }
+
+        bool sync = s_sync_requested;
+        s_sync_requested = false;
+        bool config_requested = s_config_publish_requested;
+        s_config_publish_requested = false;
+        uint32_t config_revision = config_manager_get_revision();
+        if (sync || config_requested || config_revision != last_config_revision) {
+            mqtt_publish_config_snapshot(s_client, NULL);
+            last_config_revision = config_revision;
+        }
+        if (sync) {
+            republish_active_alarms();
         }
 
         /* Публикуем аварии из очереди */
@@ -314,7 +324,25 @@ static void mqtt_app_stop_locked(void)
         s_client = NULL;
     }
     s_connected = false;
+    s_sync_requested = false;
+    s_config_publish_requested = false;
     ESP_LOGI(TAG, "MQTT остановлен");
+}
+
+void mqtt_app_request_sync(void)
+{
+    s_sync_requested = true;
+    if (s_task_handle) {
+        xTaskNotifyGive(s_task_handle);
+    }
+}
+
+void mqtt_app_request_config_publish(void)
+{
+    s_config_publish_requested = true;
+    if (s_task_handle) {
+        xTaskNotifyGive(s_task_handle);
+    }
 }
 
 bool mqtt_app_is_connected(void)

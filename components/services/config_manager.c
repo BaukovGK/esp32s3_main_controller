@@ -80,6 +80,7 @@ static const char *TAG = "config";
 
 static plant_config_t s_config;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
+static uint32_t s_revision;
 
 static const plant_config_t s_defaults = {
     .pressure = {
@@ -249,6 +250,7 @@ static void validate_mqtt(config_mqtt_t *m)
 esp_err_t config_manager_init(void)
 {
     /* Начинаем со значений по умолчанию */
+    s_revision = 0;
     s_config = s_defaults;
 
     /* Пытаемся загрузить из NVS (отсутствующие ключи = default) */
@@ -323,6 +325,14 @@ void config_manager_get_copy(plant_config_t *out)
     portEXIT_CRITICAL(&s_mux);
 }
 
+uint32_t config_manager_get_revision(void)
+{
+    portENTER_CRITICAL(&s_mux);
+    uint32_t revision = s_revision;
+    portEXIT_CRITICAL(&s_mux);
+    return revision;
+}
+
 void config_manager_get_pressure(config_pressure_t *out)
 {
     portENTER_CRITICAL(&s_mux);
@@ -365,6 +375,7 @@ esp_err_t config_manager_set_pressure(const config_pressure_t *cfg)
 
     portENTER_CRITICAL(&s_mux);
     s_config.pressure = validated;
+    s_revision++;
     portEXIT_CRITICAL(&s_mux);
 
     esp_err_t ret = ESP_OK;
@@ -385,6 +396,7 @@ esp_err_t config_manager_set_doser(const config_doser_t *cfg)
 
     portENTER_CRITICAL(&s_mux);
     s_config.doser = validated;
+    s_revision++;
     portEXIT_CRITICAL(&s_mux);
 
     esp_err_t ret = ESP_OK;
@@ -403,6 +415,7 @@ esp_err_t config_manager_set_washing(const config_washing_t *cfg)
 
     portENTER_CRITICAL(&s_mux);
     s_config.washing = validated;
+    s_revision++;
     portEXIT_CRITICAL(&s_mux);
 
     esp_err_t ret = ESP_OK;
@@ -426,6 +439,7 @@ esp_err_t config_manager_set_timeouts(const config_timeouts_t *cfg)
 
     portENTER_CRITICAL(&s_mux);
     s_config.timeouts = validated;
+    s_revision++;
     portEXIT_CRITICAL(&s_mux);
 
     esp_err_t ret = ESP_OK;

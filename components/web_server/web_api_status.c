@@ -210,6 +210,7 @@ static esp_err_t config_get_handler(httpd_req_t *req)
     cJSON *j_tout = cJSON_AddObjectToObject(root, "timeouts");
     cJSON_AddNumberToObject(j_tout, "pump_confirm_ms", cfg->timeouts.pump_confirm_ms);
     cJSON_AddNumberToObject(j_tout, "pump_ramp_ms", cfg->timeouts.pump_ramp_ms);
+    cJSON_AddNumberToObject(j_tout, "step_timeout_s", cfg->timeouts.step_timeout_s);
 
     cJSON *j_mqtt = cJSON_AddObjectToObject(root, "mqtt");
     cJSON_AddStringToObject(j_mqtt, "broker_uri", cfg->mqtt.broker_uri);

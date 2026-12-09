@@ -28,6 +28,7 @@ info:
       | ro_plant/status/doser          |  0  |   0    |
       | ro_plant/status/interlocks     |  0  |   0    |
       | ro_plant/status/diagnostics    |  0  |   0    |
+      | ro_plant/status/config/*       |  1  |   1    |
       | ro_plant/alarms                |  1  |   0    |
       | ro_plant/availability (LWT)    |  1  |   1    |
       | homeassistant/.../config       |  1  |   1    |
@@ -184,6 +185,25 @@ channels:
       message:
         $ref: '#/components/messages/DiagnosticsMessage'
 
+  ro_plant/status/config/{section}:
+    description: |
+      Подтверждённый контроллером снимок настроек. QoS=1, retain=1.
+      Публикуется при подключении, изменении `config_manager_get_revision()`
+      и по запросу `ro_plant/command/sync`. Не содержит MQTT credentials.
+    parameters:
+      section:
+        schema:
+          type: string
+          enum: [pressure, doser, washing, timeouts]
+    publish:
+      operationId: publishConfigSnapshot
+      message:
+        oneOf:
+          - $ref: '#/components/messages/SettingsPressureMessage'
+          - $ref: '#/components/messages/SettingsDoserMessage'
+          - $ref: '#/components/messages/SettingsWashingMessage'
+          - $ref: '#/components/messages/SettingsTimeoutsMessage'
+
   ro_plant/alarms:
     description: |
       Событие аварии (raise или clear). Публикуется по факту изменения,
@@ -282,6 +302,16 @@ channels:
       operationId: receiveCommandSilence
       message:
         $ref: '#/components/messages/CommandSilenceMessage'
+
+  ro_plant/command/sync:
+    description: |
+      Запрос полного снимка состояния, конфигурации и активных аварий
+      для поздно подключившегося клиента. QoS=1, payload строго пустой.
+      Ответ публикуется из MQTT task, а не непосредственно из event handler.
+    subscribe:
+      operationId: receiveCommandSync
+      message:
+        $ref: '#/components/messages/CommandSyncMessage'
 
   ro_plant/settings/{section}:
     description: |
@@ -613,6 +643,20 @@ components:
               - RST_DURING_OP
               - STEP_TIMEOUT
               - LOW_HEAP
+              - PUMP_LP_NO_I
+              - PUMP_HP_NO_I
+              - PUMP_LP_OVT
+              - PUMP_HP_OVT
+              - KWS_V_OOR
+              - KWS_OFFLINE
+              - DEV_CHK_FAIL
+              - AI_BAD_MODE
+              - AI_WRONG_ADDR
+              - AI_VER_MISMATCH
+              - AI_RANGE_OOR
+              - SL21_RANGE_OOR
+              - URZH_RANGE_OOR
+              - KWS_RANGE_OOR
               - UNKNOWN
           value:
             type: number
@@ -747,6 +791,14 @@ components:
       payload:
         type: string
 
+    CommandSyncMessage:
+      name: CommandSyncMessage
+      contentType: text/plain
+      summary: Пустой payload (длина 0), другие payload отклоняются.
+      payload:
+        type: string
+        maxLength: 0
+
     SettingsPressureMessage:
       name: SettingsPressureMessage
       summary: 'Подтопик: ro_plant/settings/pressure'
@@ -789,6 +841,11 @@ components:
         properties:
           pump_confirm_ms: { type: integer }
           pump_ramp_ms: { type: integer }
+          step_timeout_s:
+            type: integer
+            minimum: 10
+            maximum: 600
+            description: Таймаут подсостояния AUTO, секунды
 
   schemas:
     HaDeviceObj:

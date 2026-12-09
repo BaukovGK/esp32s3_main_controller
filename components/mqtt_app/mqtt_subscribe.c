@@ -3,6 +3,7 @@
  * @brief Обработка входящих MQTT-команд и настроек
  */
 #include "mqtt_client.h"
+#include "mqtt_app.h"
 #include "cJSON.h"
 #include "esp_log.h"
 
@@ -16,17 +17,24 @@
 
 static const char *TAG = "mqtt_sub";
 
+static bool payload_equals(const char *payload, int len, const char *literal)
+{
+    size_t literal_len = strlen(literal);
+    return payload && len >= 0 && (size_t)len == literal_len &&
+           memcmp(payload, literal, literal_len) == 0;
+}
+
 /* --- Обработчики команд --- */
 
 static void handle_mode(const char *payload, int len)
 {
     sm_command_t cmd = CMD_NONE;
-    if (strncmp(payload, "start_auto", len) == 0)        cmd = CMD_START_AUTO;
-    else if (strncmp(payload, "stop", len) == 0)          cmd = CMD_STOP;
-    else if (strncmp(payload, "start_washing", len) == 0) cmd = CMD_START_WASHING;
-    else if (strncmp(payload, "confirm_wash", len) == 0)  cmd = CMD_CONFIRM_WASH_PHASE;
-    else if (strncmp(payload, "set_manual", len) == 0)    cmd = CMD_SET_MANUAL;
-    else if (strncmp(payload, "reset_fault", len) == 0)   cmd = CMD_RESET_FAULT;
+    if (payload_equals(payload, len, "start_auto"))        cmd = CMD_START_AUTO;
+    else if (payload_equals(payload, len, "stop"))          cmd = CMD_STOP;
+    else if (payload_equals(payload, len, "start_washing")) cmd = CMD_START_WASHING;
+    else if (payload_equals(payload, len, "confirm_wash"))  cmd = CMD_CONFIRM_WASH_PHASE;
+    else if (payload_equals(payload, len, "set_manual"))    cmd = CMD_SET_MANUAL;
+    else if (payload_equals(payload, len, "reset_fault"))   cmd = CMD_RESET_FAULT;
 
     if (cmd != CMD_NONE) {
         ESP_LOGI(TAG, "MQTT команда режима: %.*s", len, payload);
@@ -141,6 +149,7 @@ static void handle_settings(const char *section, int section_len,
         if ((j = cJSON_GetObjectItem(root, "filter_dp_warn")) && cJSON_IsNumber(j))
             cfg.filter_dp_warn = (float)j->valuedouble;
         config_manager_set_pressure(&cfg);
+        mqtt_app_request_config_publish();
         ESP_LOGI(TAG, "MQTT settings/pressure обновлены");
 
     } else if (strcmp(sec, "doser") == 0) {
@@ -150,6 +159,7 @@ static void handle_settings(const char *section, int section_len,
         if ((j = cJSON_GetObjectItem(root, "cycle_time_min")) && cJSON_IsNumber(j))
             cfg.cycle_time_min = j->valueint;
         config_manager_set_doser(&cfg);
+        mqtt_app_request_config_publish();
         ESP_LOGI(TAG, "MQTT settings/doser обновлены");
 
     } else if (strcmp(sec, "washing") == 0) {
@@ -169,6 +179,7 @@ static void handle_settings(const char *section, int section_len,
         if ((j = cJSON_GetObjectItem(root, "drain_time_min")) && cJSON_IsNumber(j))
             cfg.drain_time_min = j->valueint;
         config_manager_set_washing(&cfg);
+        mqtt_app_request_config_publish();
         ESP_LOGI(TAG, "MQTT settings/washing обновлены");
 
     } else if (strcmp(sec, "timeouts") == 0) {
@@ -177,7 +188,10 @@ static void handle_settings(const char *section, int section_len,
             cfg.pump_confirm_ms = j->valueint;
         if ((j = cJSON_GetObjectItem(root, "pump_ramp_ms")) && cJSON_IsNumber(j))
             cfg.pump_ramp_ms = j->valueint;
+        if ((j = cJSON_GetObjectItem(root, "step_timeout_s")) && cJSON_IsNumber(j))
+            cfg.step_timeout_s = j->valueint;
         config_manager_set_timeouts(&cfg);
+        mqtt_app_request_config_publish();
         ESP_LOGI(TAG, "MQTT settings/timeouts обновлены");
     }
 
@@ -193,8 +207,9 @@ void mqtt_subscribe_all(esp_mqtt_client_handle_t client)
     esp_mqtt_client_subscribe(client, "ro_plant/command/doser", 1);
     esp_mqtt_client_subscribe(client, "ro_plant/command/heater", 1);
     esp_mqtt_client_subscribe(client, "ro_plant/command/silence", 1);  /* Phase-4 */
+    esp_mqtt_client_subscribe(client, "ro_plant/command/sync", 1);
     esp_mqtt_client_subscribe(client, "ro_plant/settings/#", 1);
-    ESP_LOGI(TAG, "Подписан на 6 топиков команд");
+    ESP_LOGI(TAG, "Подписан на 7 топиков команд");
 }
 
 void mqtt_subscribe_handle_message(const char *topic, int topic_len,
@@ -219,6 +234,14 @@ void mqtt_subscribe_handle_message(const char *topic, int topic_len,
     /* ro_plant/command/silence (24 символа) — Phase-4: глушение buzzer'а */
     else if (topic_len == 24 && strncmp(topic, "ro_plant/command/silence", 24) == 0) {
         handle_silence();
+    }
+    /* ro_plant/command/sync (21 символ) — только пустой payload */
+    else if (topic_len == 21 && strncmp(topic, "ro_plant/command/sync", 21) == 0) {
+        if (data_len == 0) {
+            mqtt_app_request_sync();
+        } else {
+            ESP_LOGW(TAG, "MQTT sync с непустым payload отклонён");
+        }
     }
     /* ro_plant/settings/<section> (18+ символов) */
     else if (topic_len > 18 && strncmp(topic, "ro_plant/settings/", 18) == 0) {
