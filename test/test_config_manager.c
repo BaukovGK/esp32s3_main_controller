@@ -97,6 +97,25 @@ void test_config_set_writes_nvs(void)
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 30.0f, nvs_val);
 }
 
+void test_config_revision_tracks_process_sections(void)
+{
+    config_manager_init();
+    uint32_t revision = config_manager_get_revision();
+    TEST_ASSERT_EQUAL_UINT32(0, revision);
+
+    config_manager_set_mqtt(&(config_mqtt_t){0});
+    TEST_ASSERT_EQUAL_UINT32(revision, config_manager_get_revision());
+
+    config_manager_set_pressure(&(config_pressure_t){0});
+    TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
+    config_manager_set_doser(&(config_doser_t){0});
+    TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
+    config_manager_set_washing(&(config_washing_t){0});
+    TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
+    config_manager_set_timeouts(&(config_timeouts_t){0});
+    TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -104,5 +123,6 @@ int main(void)
     RUN_TEST(test_config_load_from_nvs);
     RUN_TEST(test_config_clamp_out_of_range);
     RUN_TEST(test_config_set_writes_nvs);
+    RUN_TEST(test_config_revision_tracks_process_sections);
     return UNITY_END();
 }

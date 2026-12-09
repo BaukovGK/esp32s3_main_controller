@@ -1,6 +1,6 @@
 /**
  * @file mqtt_publish.c
- * @brief Публикация статуса + Home Assistant MQTT Discovery
+ * @brief Публикация статуса, подтверждённой конфигурации, аварий и HA Discovery
  */
 #include "mqtt_client.h"
 #include "cJSON.h"
@@ -17,9 +17,11 @@
 #include "hal_gpio.h"
 #include "alarm_manager.h"
 #include "diagnostics.h"
+#include "config_manager.h"
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *TAG = "mqtt_pub";
@@ -201,6 +203,69 @@ void mqtt_publish_alarm(esp_mqtt_client_handle_t client, const alarm_entry_t *al
 void mqtt_publish_online(esp_mqtt_client_handle_t client)
 {
     esp_mqtt_client_publish(client, "ro_plant/availability", "online", 0, 1, 1);
+}
+
+/* --- Публикация подтверждённой конфигурации --- */
+
+static void publish_config_json(esp_mqtt_client_handle_t client,
+                                const char *section, const char *json)
+{
+    char topic[80];
+    snprintf(topic, sizeof(topic), "ro_plant/status/config/%s", section);
+    esp_mqtt_client_publish(client, topic, json, 0, 1, 1);
+}
+
+void mqtt_publish_config_snapshot(esp_mqtt_client_handle_t client, const char *section)
+{
+    char buf[256];
+
+    if (!section || strcmp(section, "pressure") == 0) {
+        config_pressure_t cfg;
+        config_manager_get_pressure(&cfg);
+        snprintf(buf, sizeof(buf),
+                 "{\"p1_max\":%.2f,\"p3_max\":%.2f,\"p4_max\":%.2f,\"filter_dp_warn\":%.2f}",
+                 (double)cfg.p1_max, (double)cfg.p3_max,
+                 (double)cfg.p4_max, (double)cfg.filter_dp_warn);
+        publish_config_json(client, "pressure", buf);
+    }
+
+    if (!section || strcmp(section, "doser") == 0) {
+        config_doser_t cfg;
+        config_manager_get_doser(&cfg);
+        snprintf(buf, sizeof(buf), "{\"run_time_min\":%ld,\"cycle_time_min\":%ld}",
+                 (long)cfg.run_time_min, (long)cfg.cycle_time_min);
+        publish_config_json(client, "doser", buf);
+    }
+
+    if (!section || strcmp(section, "washing") == 0) {
+        config_washing_t cfg;
+        config_manager_get_washing(&cfg);
+        snprintf(buf, sizeof(buf),
+                 "{\"target_temp_C\":%.2f,\"max_temp_C\":%.2f,\"t_overshoot_C\":%.2f,"
+                 "\"hysteresis_C\":%.2f,\"heat_timeout_min\":%ld,"
+                 "\"supply_time_min\":%ld,\"drain_time_min\":%ld}",
+                 (double)cfg.target_temp_C, (double)cfg.max_temp_C,
+                 (double)cfg.t_overshoot_C, (double)cfg.hysteresis_C,
+                 (long)cfg.heat_timeout_min, (long)cfg.supply_time_min,
+                 (long)cfg.drain_time_min);
+        publish_config_json(client, "washing", buf);
+    }
+
+    if (!section || strcmp(section, "timeouts") == 0) {
+        config_timeouts_t cfg;
+        config_manager_get_timeouts(&cfg);
+        snprintf(buf, sizeof(buf),
+                 "{\"pump_confirm_ms\":%ld,\"pump_ramp_ms\":%ld,\"step_timeout_s\":%ld}",
+                 (long)cfg.pump_confirm_ms, (long)cfg.pump_ramp_ms,
+                 (long)cfg.step_timeout_s);
+        publish_config_json(client, "timeouts", buf);
+    }
+
+    if (section && strcmp(section, "pressure") != 0 &&
+        strcmp(section, "doser") != 0 && strcmp(section, "washing") != 0 &&
+        strcmp(section, "timeouts") != 0) {
+        ESP_LOGW(TAG, "Неизвестная секция config snapshot: %s", section);
+    }
 }
 
 /* --- Публикация диагностики --- */

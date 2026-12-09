@@ -32,6 +32,15 @@ void mqtt_app_stop(void);
 bool mqtt_app_is_connected(void);
 
 /**
+ * @brief Запросить полный снимок состояния, конфигурации и активных аварий
+ * для поздно подключившегося клиента. Вызывается из MQTT event handler.
+ */
+void mqtt_app_request_sync(void);
+
+/** Запросить немедленную публикацию retained config snapshots из MQTT task. */
+void mqtt_app_request_config_publish(void);
+
+/**
  * @brief Перезапуск клиента с новыми настройками
  */
 esp_err_t mqtt_app_reconnect(void);

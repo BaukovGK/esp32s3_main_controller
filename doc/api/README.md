@@ -20,7 +20,11 @@
 - `homeassistant/{sensor,binary_sensor}/ro_plant/.../config` — Home
   Assistant MQTT Discovery (~21 сущность);
 - `ro_plant/command/*`, `ro_plant/settings/#` — входящие команды и
-  обновление подсекций конфигурации в рантайме.
+  обновление подсекций конфигурации в рантайме;
+- `ro_plant/status/config/{pressure,doser,washing,timeouts}` — retained
+  снимки фактически принятых настроек (QoS=1), без MQTT credentials;
+- `ro_plant/command/sync` — пустой запрос полного состояния, конфигурации
+  и активных аварий для поздно подключившегося HMI.
 
 Для каждого канала указаны QoS / retain (см. шапку `asyncapi.yaml`),
 JSON-схема payload точно соответствует `snprintf` в
@@ -101,7 +105,4 @@ npx -y @redocly/cli lint doc/api/openapi.yaml
 
 ## Известные расхождения / TODO
 
-- `/api/v1/status` возвращает массив `cond` из 3 элементов, в то время
-  как MQTT публикует 4 канала проводимости (`s1..s4`, добавлен `s4`
-  концентрат 2026-05-09). См. `cond_names` в `web_api_status.c:148`.
 - Поле `wdt_stale` в `ro_plant/status/diagnostics` — заглушка (всегда 0).

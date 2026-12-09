@@ -5,6 +5,7 @@
 #pragma once
 
 #include "esp_err.h"
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -99,6 +100,9 @@ const plant_config_t *config_manager_get(void);
  * @brief Потокобезопасная копия всей конфигурации
  */
 void config_manager_get_copy(plant_config_t *out);
+
+/** Монотонная ревизия изменений pressure/doser/washing/timeouts. */
+uint32_t config_manager_get_revision(void);
 
 /**
  * @brief Phase-2 (H-1): атомарные снимки отдельных секций.

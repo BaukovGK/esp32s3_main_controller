@@ -5,6 +5,8 @@
 **Брокер по умолчанию:** `mqtt://192.168.1.1:1883`
 **Client ID:** `ro_plant`
 
+Сетевая топология: ESP32-S3 и ESP32-P4 подключаются к Mosquitto на Orange Pi 5 через неуправляемый коммутатор. На Orange Pi также работают Home Assistant, InfluxDB и Telegraf. Прямого канала HMI ↔ контроллер нет; все команды, состояние, настройки и HA Discovery проходят через один брокер.
+
 ---
 
 ## 1. Параметры подключения
@@ -316,6 +318,27 @@ QoS 0, без Retain. Период публикации совпадает с п
 | `FAULT_RESET` | 0x0081 | INFO | Сброс аварии |
 | `MANUAL_DEP` | 0x0082 | WARNING | Нарушение зависимости агрегатов (MANUAL) |
 | `SYSTEM_START` | 0x0090 | INFO | Старт системы |
+| `DO_READBACK_FAIL` | 0x00A0 | CRITICAL | Реальное состояние выходов отличается от ожидаемого |
+| `I2C_BUS_HUNG` | 0x00A1 | ALARM | Таймаут I2C |
+| `MB_DATA_LOCK_HUNG` | 0x00A2 | WARNING | Таймаут блокировки данных Modbus |
+| `UNEXPECTED_RESTART` | 0x00B0 | WARNING | Неожиданная перезагрузка |
+| `RESTART_DURING_OP` | 0x00B1 | CRITICAL | Перезагрузка во время AUTO/WASHING |
+| `STEP_TIMEOUT` | 0x00B2 | ALARM | Таймаут подсостояния AUTO |
+| `LOW_HEAP` | 0x00C0 | WARNING | Мало свободной памяти |
+| `PUMP_LP_NO_CURRENT` | 0x00C1 | CRITICAL | НД-насос не потребляет ток |
+| `PUMP_HP_NO_CURRENT` | 0x00C2 | CRITICAL | ВД-насос не потребляет ток |
+| `PUMP_LP_OVERTEMP` | 0x00C3 | CRITICAL | Перегрев НД-насоса |
+| `PUMP_HP_OVERTEMP` | 0x00C4 | CRITICAL | Перегрев ВД-насоса |
+| `KWS_VOLTAGE_OOR` | 0x00C5 | ALARM | Напряжение KWS вне допуска |
+| `KWS_OFFLINE` | 0x00C6 | WARNING | KWS не отвечает |
+| `DEV_CHECK_FAILED` | 0x00D0 | ALARM | Ошибка health-check Modbus-устройств |
+| `AI_BAD_MODE` | 0x00D1 | ALARM | AI не в режиме 4–20 мА |
+| `AI_WRONG_ADDR` | 0x00D2 | ALARM | Неверный адрес AI |
+| `AI_VERSION_MISMATCH` | 0x00D3 | ALARM | Неожиданная версия прошивки AI |
+| `AI_RANGE_OOR` | 0x00D4 | ALARM | AI вне диапазона |
+| `SL21_RANGE_OOR` | 0x00D5 | ALARM | СЛ21 вне диапазона |
+| `URZH_RANGE_OOR` | 0x00D6 | ALARM | УРЖ2КМ вне диапазона |
+| `KWS_RANGE_OOR` | 0x00D7 | ALARM | KWS вне диапазона |
 
 ---
 
@@ -336,17 +359,21 @@ QoS 0, без Retain. Период публикации совпадает с п
     "watchdog": 512,
     "mqtt": 4096
   },
-  "modbus": {
-    "errors": [0, 2, 0, 0],
-    "online": [true, true, true, true]
-  },
+  "modbus": [
+    {"addr": 1, "errors": 0, "online": true},
+    {"addr": 2, "errors": 2, "online": true},
+    {"addr": 10, "errors": 0, "online": true},
+    {"addr": 11, "errors": 0, "online": true},
+    {"addr": 20, "errors": 0, "online": true},
+    {"addr": 21, "errors": 0, "online": true}
+  ],
   "wdt_stale": 0
 }
 ```
 
-**`modbus.online` / `modbus.errors` — по индексу:**
+**`modbus` — массив объектов `{addr, errors, online}`:**
 
-Список Modbus-устройств формируется динамически опросчиком (`modbus_poller_get_slave_addrs`) с дедупликацией по slave-адресу. Текущий перечень (порядок соответствует порядку появления в таблице опроса):
+Список Modbus-устройств формируется динамически опросчиком (`modbus_poller_get_slave_addrs`) с дедупликацией по slave-адресу. Каждый объект содержит slave-адрес, счётчик ошибок и признак доступности. HMI сопоставляет устройства по `addr`, а не по позиции в массиве. Текущий перечень (порядок соответствует порядку появления в таблице опроса):
 
 | Индекс | Адрес | Устройство |
 |--------|-------|------------|
@@ -357,7 +384,7 @@ QoS 0, без Retain. Период публикации совпадает с п
 | 4 | 20 | KWS-306L (трёхфазный счётчик НД-насоса, опрос 2 с) |
 | 5 | 21 | KWS-306L (трёхфазный счётчик ВД-насоса, опрос 2 с) |
 
-Размер массивов `modbus.online` / `modbus.errors` в JSON равен фактическому числу slave-адресов; при добавлении новых устройств в `modbus_poller` они автоматически попадают в этот список.
+Размер массива `modbus` равен фактическому числу slave-адресов; при добавлении новых устройств в `modbus_poller` они автоматически попадают в этот список.
 
 > Публикация значений KWS-306L в `ro_plant/status/power/{lp,hp}` реализована — см. §2.5a.
 
@@ -370,6 +397,24 @@ QoS 0, без Retain. Период публикации совпадает с п
 
 - При подключении: `online`
 - При отключении (LWT): `offline`
+
+---
+
+### 2.12 Подтверждённые настройки
+
+**Топики:** `ro_plant/status/config/{pressure,doser,washing,timeouts}`
+**QoS:** 1, **Retain:** true
+
+Контроллер публикует фактически принятые значения после подключения, изменения конфигурации и по запросу `sync`. Снимки не содержат MQTT username/password. Это авторитетный ответ для HMI: успешный return `esp_mqtt_client_publish()` сам по себе применение настроек не подтверждает.
+
+`timeouts` содержит `pump_confirm_ms`, `pump_ramp_ms`, `step_timeout_s` (10–600 с).
+
+### 2.13 Синхронизация поздно подключившегося клиента
+
+**Топик:** `ro_plant/command/sync`
+**QoS:** 1, **Payload:** строго пустой (длина 0)
+
+После подтверждения подписок HMI отправляет пустой `sync`. MQTT task контроллера отвечает полным состоянием, config snapshots и всеми активными авариями. Непустой payload отклоняется. Аварии остаются non-retained; повторная публикация выполняется только из MQTT task, не из event handler.
 
 ---
 
@@ -472,7 +517,8 @@ QoS 0, без Retain. Период публикации совпадает с п
 ```json
 {
   "pump_confirm_ms": 3000,
-  "pump_ramp_ms": 15000
+  "pump_ramp_ms": 15000,
+  "step_timeout_s": 60
 }
 ```
 
@@ -571,6 +617,11 @@ ro_plant/
 │   ├── power/
 │   │   ├── lp                      → {voltage, current, power, energy, temperature, online}  (KWS slave 20)
 │   │   └── hp                      → {voltage, current, power, energy, temperature, online}  (KWS slave 21)
+│   ├── config/
+│   │   ├── pressure                → {p1_max, p3_max, p4_max, filter_dp_warn}  (retained)
+│   │   ├── doser                   → {run_time_min, cycle_time_min}           (retained)
+│   │   ├── washing                 → {target_temp_C, ..., drain_time_min}      (retained)
+│   │   └── timeouts                → {pump_confirm_ms, pump_ramp_ms, step_timeout_s} (retained)
 │   ├── telemetry                   → {filter_dp, stage1_feed, recovery2, recovery_sys, sel1, sel2}
 │   ├── doser                       → {state, enabled}
 │   ├── interlocks                  → {flags, estop, filter_warn}
@@ -580,10 +631,12 @@ ro_plant/
 │   ├── mode                        ← "start_auto|stop|start_washing|confirm_wash|set_manual|reset_fault"
 │   ├── pump                        ← {"mask": N}       (только MANUAL)
 │   ├── doser                       ← {"enabled": bool}
-│   └── heater                      ← {"on": bool}      (только MANUAL)
+│   ├── heater                      ← {"on": bool}      (только MANUAL)
+│   ├── silence                     ← пустой payload    (глушение buzzer)
+│   └── sync                        ← пустой payload    (полный snapshot)
 └── settings/
     ├── pressure                    ← {p1_max, p3_max, p4_max, filter_dp_warn}
     ├── doser                       ← {run_time_min, cycle_time_min}
     ├── washing                     ← {target_temp_C, max_temp_C, t_overshoot_C, hysteresis_C, heat_timeout_min, supply_time_min, drain_time_min}
-    └── timeouts                    ← {pump_confirm_ms, pump_ramp_ms}
+    └── timeouts                    ← {pump_confirm_ms, pump_ramp_ms, step_timeout_s}
 ```

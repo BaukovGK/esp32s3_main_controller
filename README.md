@@ -2,6 +2,21 @@
 
 Микроконтроллерная система управления установкой обратного осмоса (RO) на базе платы **Waveshare ESP32-S3-ETH-8DI-8RO**.
 
+## Git workflow
+
+| Что | Куда |
+|---|---|
+| **Bugfix-исправления** | прямо в `dev` (commit + push) |
+| **Новые фичи** | новая ветка от `dev` → PR в `dev` |
+| **Релиз** (когда проект полностью рабочий на стенде) | merge `dev` → `main` через PR |
+
+**Правила:**
+- `main` — релизная, защищена (PR review обязателен)
+- `dev` — рабочая, текущая интеграционная точка
+- Все feature-ветки именуются `feature/<short-description>`, удаляются после merge
+- Каждый коммит сопровождается прогоном host-тестов (`cd test && cmake --build build && ctest --test-dir build`)
+- Новые модули с публичным API покрываются хост-тестами в `test/`
+
 ## Аппаратная платформа
 
 | Параметр | Значение |
@@ -106,6 +121,14 @@ idf.py fullclean && idf.py set-target esp32s3 && idf.py build
 - **Веб-интерфейс** — POST-запросы к `/api/config/...`
 - **MQTT** — подписки на топики команд
 - **menuconfig** — `idf.py menuconfig` (Ethernet, UART, пины)
+
+### Интеграция с ESP32-P4 HMI и Orange Pi
+
+- HMI получает состояние и отправляет команды через Mosquitto на Orange Pi 5 (общий неуправляемый коммутатор), не напрямую.
+- `ro_plant/status/config/{pressure,doser,washing,timeouts}` — retained QoS 1 снимки фактически принятых настроек, без credentials.
+- Пустой `ro_plant/command/sync` после SUBACK запрашивает полный status, config и активные аварии для поздно подключившегося HMI.
+- `ro_plant/command/silence` — глушение buzzer до следующего изменения списка аварий. Payload команд режима принимается только полным совпадением.
+- Канонические схемы: `doc/api/asyncapi.yaml` и `doc/api/openapi.yaml`; копии в `esp32p4_HMI_screen/docs/api` должны совпадать.
 
 ## TODO: расширение Modbus
 

@@ -180,6 +180,7 @@ static esp_err_t config_pressure_post_handler(httpd_req_t *req)
         cfg.filter_dp_warn = (float)j->valuedouble;
 
     config_manager_set_pressure(&cfg);
+    mqtt_app_request_config_publish();
 
     cJSON_Delete(root);
     return send_ok(req);
@@ -201,6 +202,7 @@ static esp_err_t config_doser_post_handler(httpd_req_t *req)
         cfg.cycle_time_min = j->valueint;
 
     config_manager_set_doser(&cfg);
+    mqtt_app_request_config_publish();
 
     cJSON_Delete(root);
     return send_ok(req);
@@ -232,6 +234,7 @@ static esp_err_t config_washing_post_handler(httpd_req_t *req)
         cfg.drain_time_min = j->valueint;
 
     config_manager_set_washing(&cfg);
+    mqtt_app_request_config_publish();
 
     cJSON_Delete(root);
     return send_ok(req);
@@ -251,8 +254,11 @@ static esp_err_t config_timeouts_post_handler(httpd_req_t *req)
         cfg.pump_confirm_ms = j->valueint;
     if ((j = cJSON_GetObjectItem(root, "pump_ramp_ms")) && cJSON_IsNumber(j))
         cfg.pump_ramp_ms = j->valueint;
+    if ((j = cJSON_GetObjectItem(root, "step_timeout_s")) && cJSON_IsNumber(j))
+        cfg.step_timeout_s = j->valueint;
 
     config_manager_set_timeouts(&cfg);
+    mqtt_app_request_config_publish();
 
     cJSON_Delete(root);
     return send_ok(req);

@@ -262,12 +262,7 @@ components:
             $ref: '#/components/schemas/FlowChannel'
         cond:
           type: array
-          description: |
-            TODO: на 2026-05-09 endpoint возвращает 3 элемента
-            (σ1/σ2/σ3) — массив `cond_names` в `web_api_status.c:148`
-            захардкожен на 3 имени, но цикл идёт `for i < COND_CHANNEL_COUNT`
-            (=4). Это приведёт к UB при i=3. См. также MQTT-топики
-            `ro_plant/status/conductivity/s1..s4` (4 канала).
+          description: Четыре канала σ1/σ2/σ3/σ4 (feed/perm1/perm2/conc)
           items:
             $ref: '#/components/schemas/CondChannel'
         telemetry:
@@ -307,6 +302,11 @@ components:
       properties:
         pump_confirm_ms: { type: integer }
         pump_ramp_ms: { type: integer }
+        step_timeout_s:
+          type: integer
+          minimum: 10
+          maximum: 600
+          description: Таймаут подсостояния AUTO, секунды
 
     ConfigMqtt:
       type: object
@@ -388,6 +388,20 @@ components:
         - RST_DURING_OP
         - STEP_TIMEOUT
         - LOW_HEAP
+        - PUMP_LP_NO_I
+        - PUMP_HP_NO_I
+        - PUMP_LP_OVT
+        - PUMP_HP_OVT
+        - KWS_V_OOR
+        - KWS_OFFLINE
+        - DEV_CHK_FAIL
+        - AI_BAD_MODE
+        - AI_WRONG_ADDR
+        - AI_VER_MISMATCH
+        - AI_RANGE_OOR
+        - SL21_RANGE_OOR
+        - URZH_RANGE_OOR
+        - KWS_RANGE_OOR
         - UNKNOWN
 
     AlarmCategory:

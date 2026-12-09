@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 project(ro_plant_tests C)
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CJSON REQUIRED libcjson)
+add_library(host_cjson INTERFACE)
+target_include_directories(host_cjson INTERFACE ${CJSON_INCLUDE_DIRS})
+target_link_directories(host_cjson INTERFACE ${CJSON_LIBRARY_DIRS})
+target_link_libraries(host_cjson INTERFACE ${CJSON_LIBRARIES})
+
 # ===========================================
 # Пути к исходникам проекта
 # ===========================================
@@ -20,6 +27,7 @@ set(COMPONENT_INCLUDES
     "${COMP_DIR}/board_hal/include"
     "${COMP_DIR}/drivers/include"
     "${COMP_DIR}/modbus_poller/include"
+    "${COMP_DIR}/mqtt_app/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/mocks"
 )
 
@@ -195,4 +203,22 @@ add_host_test(test_mb_device_check
          "${COMP_DIR}/drivers/power_meter.c"
          "${COMP_DIR}/services/alarm_manager.c"
     LIBS mocks_drivers
+)
+
+# 12. test_mqtt_subscribe: реальный MQTT-обработчик + cJSON + транспортные моки
+add_host_test(test_mqtt_subscribe
+    SRCS test_mqtt_subscribe.c
+         "${COMP_DIR}/mqtt_app/mqtt_subscribe.c"
+         mocks/mock_mqtt_client.c
+         mocks/mock_mqtt_dependencies.c
+    LIBS mock_config host_cjson
+)
+
+# 13. test_mqtt_publish: реальная сериализация retained config snapshots
+add_host_test(test_mqtt_publish
+    SRCS test_mqtt_publish.c
+         "${COMP_DIR}/mqtt_app/mqtt_publish.c"
+         mocks/mock_mqtt_client.c
+         mocks/mock_mqtt_publish_dependencies.c
+    LIBS mocks_core mock_config mock_power_meter_lib host_cjson
 )
