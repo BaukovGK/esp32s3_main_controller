@@ -1,6 +1,7 @@
 /**
  * @file board_config.h
- * @brief Распиновка и константы платы Waveshare ESP32-S3-ETH-8DI-8RO
+ * @brief Распиновка и константы платы Waveshare ESP32-S3-POE-ETH-8DI-8RO
+ *        (распиновка идентична ESP32-S3-ETH-8DI-8RO; питание 24 В DC, PoE не используется)
  */
 #pragma once
 

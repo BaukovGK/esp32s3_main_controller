@@ -31,7 +31,8 @@
 ## Целевая платформа
 
 - ESP-IDF **5.4.4 LTS** (НЕ 6.x — там mqtt component переехал в managed_components, у нас не работает)
-- ESP32-S3 на плате Waveshare ESP32-S3-ETH-8DI-8RO
+- ESP32-S3 на плате **Waveshare ESP32-S3-POE-ETH-8DI-8RO** (по распиновке идентична `ESP32-S3-ETH-8DI-8RO`; запитана от шины 24 В DC БП `Mean Well DRA-60-24` через клеммы `7~36V`, **PoE не используется**)
+- Сервер брокера/телеметрии: **Orange Pi 5** (от выделенного БП `Mean Well MDR-40-5` 5 В / 6 А); панель HMI (`Waveshare ESP32-P4-NANO + 10.1" DSI LCD`) запитана от общей шины 24 В через понижающий DC-DC 24 В → 5 В (без PoE)
 - Сборка: `idf.py build` из корня проекта (на Windows через `build.bat`)
 - При изменении managed_components — `dependencies.lock` коммитить вместе с правкой
 

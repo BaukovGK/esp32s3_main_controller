@@ -1,4 +1,4 @@
-# sdkconfig.defaults for Waveshare ESP32-S3-ETH-8DI-8RO
+# sdkconfig.defaults for Waveshare ESP32-S3-POE-ETH-8DI-8RO (24V DC power, PoE not used)
 # Target: ESP32-S3, Ethernet: W5500 (SPI)
 # After changes: idf.py fullclean && idf.py set-target esp32s3 && idf.py build
 

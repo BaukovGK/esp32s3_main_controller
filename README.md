@@ -1,6 +1,6 @@
 # ESP32-S3 MC — Контроллер установки обратного осмоса
 
-Микроконтроллерная система управления установкой обратного осмоса (RO) на базе платы **Waveshare ESP32-S3-ETH-8DI-8RO**.
+Микроконтроллерная система управления установкой обратного осмоса (RO) на базе платы **Waveshare ESP32-S3-POE-ETH-8DI-8RO** (питание 24 В DC, режим PoE не используется).
 
 ## Git workflow
 
@@ -22,14 +22,21 @@
 | Параметр | Значение |
 |----------|----------|
 | MCU | ESP32-S3 |
-| Плата | Waveshare ESP32-S3-ETH-8DI-8RO |
+| Плата | Waveshare ESP32-S3-POE-ETH-8DI-8RO *(по GPIO совместима с ESP32-S3-ETH-8DI-8RO)* |
+| Питание контроллера | **24 В DC** на клеммы `7~36V` от БП **Mean Well DRA-60-24** *(встроенный PoE не используется)* |
 | Flash | 16 MB |
 | PSRAM | Octal, 80 MHz |
-| Ethernet | W5500 (SPI) |
+| Ethernet | W5500 (SPI, стандартный Ethernet без PoE) |
 | Дискретные входы | 8 (DI1–DI8, оптоизолированные) |
-| Релейные выходы | 8 (RO1–RO8, через TCA9554 I2C) |
+| Релейные выходы | 8 (RO1–RO8 / CH1–CH8, перекидные NO/COM/NC, через TCA9554 I2C) |
 | RS-485 | Modbus RTU (опрос датчиков) |
 | I2C | TCA9554 (выходы), PCF85063 (RTC) |
+
+### Электропитание шкафа автоматизации
+
+- **Mean Well DRA-60-24** (DIN-рейка, 24 В DC, 2.5 А / 60 Вт; клеммы `DIM +/-` разомкнуты) — единая шина **24 В DC**: контроллер `ESP32-S3-POE-ETH-8DI-8RO`, модуль `Waveshare AI 8CH` с датчиками 4–20 мА, цепи `DI1–DI8` и панель оператора `ESP32-P4-NANO + 10.1" DSI LCD` (через локальный понижающий DC-DC 24 В → 5 В).
+- **Mean Well MDR-40-5** (DIN-рейка, 5 В DC, 6.0 А / 30 Вт, с контактом `DC OK`) — выделенное питание сервера **Orange Pi 5** (Mosquitto, InfluxDB, Telegraf, Home Assistant).
+- **PoE не используется** ни на контроллере, ни на HMI-панели.
 
 ## Архитектура компонентов
 
@@ -122,7 +129,7 @@ idf.py fullclean && idf.py set-target esp32s3 && idf.py build
 - **MQTT** — подписки на топики команд
 - **menuconfig** — `idf.py menuconfig` (Ethernet, UART, пины)
 
-### Интеграция с ESP32-P4 HMI и Orange Pi
+### Интеграция с ESP32-P4 HMI и Orange Pi 5
 
 - HMI получает состояние и отправляет команды через Mosquitto на Orange Pi 5 (общий неуправляемый коммутатор), не напрямую.
 - `ro_plant/status/config/{pressure,doser,washing,timeouts}` — retained QoS 1 снимки фактически принятых настроек, без credentials.
