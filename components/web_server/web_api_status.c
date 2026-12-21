@@ -124,9 +124,21 @@ static esp_err_t status_get_handler(httpd_req_t *req)
          * или offline / fault) → JSON-null вместо нулевого значения. */
         add_float_or_null(ch, "value",
                           ai.channels[i].valid ? ai.channels[i].value : NAN);
+        add_float_or_null(ch, "ma",
+                          ai.device_online ? ai.channels[i].raw_ma : NAN);
         cJSON_AddStringToObject(ch, "unit", ai_units[i]);
         cJSON_AddBoolToObject(ch, "fault", ai.channels[i].fault);
         cJSON_AddItemToArray(j_analog, ch);
+    }
+
+    /* Сырые токи мА всех 8 каналов модуля Waveshare AI 8CH (для мастера ПНЛ) */
+    cJSON *j_ai_ma = cJSON_AddArrayToObject(root, "ai_ma");
+    for (int i = 0; i < AI_CHANNEL_COUNT; i++) {
+        if (ai.device_online) {
+            cJSON_AddItemToArray(j_ai_ma, cJSON_CreateNumber(ai.channels[i].raw_ma));
+        } else {
+            cJSON_AddItemToArray(j_ai_ma, cJSON_CreateNull());
+        }
     }
 
     /* Расходомеры */
@@ -199,7 +211,11 @@ static esp_err_t status_get_handler(httpd_req_t *req)
     add_float_or_null(j_tel, "sel1", tel->stage1_selectivity);
     add_float_or_null(j_tel, "sel2", tel->stage2_selectivity);
 
-    /* Uptime */
+    /* Uptime & IP */
+    char ip_buf[24] = {0};
+    diagnostics_get_ip(ip_buf, sizeof(ip_buf));
+    cJSON_AddStringToObject(root, "ip", ip_buf);
+    cJSON_AddStringToObject(root, "mdns", "ro-plant.local");
     cJSON_AddNumberToObject(root, "uptime_s", (double)(esp_timer_get_time() / 1000000LL));
 
     return send_json(req, root);
@@ -318,6 +334,10 @@ static esp_err_t diagnostics_get_handler(httpd_req_t *req)
 
     cJSON *root = cJSON_CreateObject();
 
+    char ip_buf[24] = {0};
+    diagnostics_get_ip(ip_buf, sizeof(ip_buf));
+    cJSON_AddStringToObject(root, "ip", ip_buf);
+    cJSON_AddStringToObject(root, "mdns", "ro-plant.local");
     cJSON_AddNumberToObject(root, "heap_free", diag.free_heap);
     cJSON_AddNumberToObject(root, "heap_min", diag.min_free_heap);
     cJSON_AddNumberToObject(root, "uptime_s", (double)(diag.uptime_us / 1000000LL));

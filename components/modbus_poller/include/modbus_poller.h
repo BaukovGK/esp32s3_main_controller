@@ -181,6 +181,25 @@ esp_err_t modbus_poller_read_holding(uint8_t slave, uint16_t addr,
 esp_err_t modbus_poller_write_holding(uint8_t slave, uint16_t addr,
                                       const uint16_t *data, size_t count);
 
+/**
+ * @brief Однократное чтение input-регистров (FC 0x04) у произвольного slave.
+ */
+esp_err_t modbus_poller_read_input(uint8_t slave, uint16_t addr,
+                                   uint16_t *out, size_t count);
+
+/**
+ * @brief Временно приостановить/возобновить фоновый циклический опрос шины
+ *        на время сканирования RS-485 или привязки адресов в режиме ПНЛ.
+ *        Во время паузы задача продолжает кормить сторожевой таймер.
+ */
+void modbus_poller_set_paused(bool paused);
+bool modbus_poller_is_paused(void);
+
+/**
+ * @brief Сбросить накопленные счётчики ошибок всех ведомых устройств (после ПНЛ).
+ */
+void modbus_poller_reset_device_stats(void);
+
 #ifdef __cplusplus
 }
 #endif

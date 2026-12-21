@@ -24,6 +24,25 @@
 
 ---
 
+## Быстрый автоматический запуск за 3 минуты (Рекомендуется для ПНЛ)
+
+Для исключения ручной генерации паролей, токенов и прав `1883:1883` в состав каталога `server/` включены скрипты полной автоматизации:
+
+1. **На роутере `MikroTik`** (опционально — система также работает в любой DHCP-сети через `mDNS` `*.local`): выполните блоки из [`mikrotik_ro_setup.rsc`](./mikrotik_ro_setup.rsc) для включения локального NTP-сервера и автофиксации статических IP по именам хостов `ro-server` (`.10`), `ro-plant` (`.20`) и `ro-hmi` (`.21`) без ручного переписывания MAC-адресов.
+2. **На сервере `Orange Pi 5`** (после установки Docker Engine) запустите **одну команду**:
+   ```bash
+   chmod +x scripts/*.sh
+   ./scripts/bootstrap_orangepi.sh
+   ```
+   Скрипт автоматически подготовит каталоги на NVMe SSD (`/srv/ro_system`), выставит `UID:GID = 1883:1883`, настроит `mDNS` (`ro-server.local`), сгенерирует криптостойкие пароли и файл `mosquitto/config/passwd`, поднимет контейнеры, дождётся `healthy` от InfluxDB 2.7, создаст архивный бакет `ro_telemetry_1h`, выпустит ограниченный `write-only` токен для Telegraf, зарегистрирует задачу `downsample_1h.flux`, включит ежедневный `cron`-бэкап и сохранит все пароли в `/srv/ro_system/CREDENTIALS.txt`.
+3. **Включите питание шкафа `24 В`** и одной командой привяжите ПЛК (`ro-plant.local`) и сенсорный экран (`ro-hmi.local`) к брокеру по сети (запись в `NVS` без перепрошивки по USB):
+   ```bash
+   ./scripts/provision_devices.sh
+   ```
+   *(Подробные разделы 2–10 ниже описывают внутреннее устройство стека и ручную настройку для углублённого администрирования).*
+
+---
+
 ## 1. Архитектура и состав готовых конфигурационных файлов
 
 В системе автоматизации **отсутствует прямое соединение** между контроллером `Waveshare ESP32-S3-POE-ETH-8DI-8RO` и панелью оператора `Waveshare ESP32-P4-NANO + 10.1" DSI`. Все три узла внутри шкафа подключены медными патч-кордами Ethernet (без использования PoE) к промышленному 5-портовому неуправляемому коммутатору на DIN-рейке **`MyPads 5*100Mb`** (питание `24 В DC` от `DRA-60-24`), порт uplink которого соединён с внешним маршрутизатором **`MikroTik`** (`192.168.88.1/24`, DHCP-резервирование по MAC-адресам).
@@ -61,7 +80,10 @@ flowchart LR
 | [`mosquitto/config/mosquitto.conf`](./mosquitto/config/mosquitto.conf) | Конфигурация брокера: порт `1883`, `persistence true` на NVMe SSD, привязка `passwd` и `acl.conf` |
 | [`mosquitto/config/acl.conf`](./mosquitto/config/acl.conf) | Правила разграничения доступа по топикам для `ro_plant`, `ro_hmi`, `telegraf` (read-only) и `homeassistant` |
 | [`telegraf/telegraf.conf`](./telegraf/telegraf.conf) | Конфигурация парсинга всех 9 групп MQTT-топиков ПЛК и HMI в 10 измерений (`_measurement`) InfluxDB |
-| [`influxdb/downsample_1h.flux`](./influxdb/downsample_1h.flux) | Почасовая Flux-задача агрегации (`mean`, `min`, `max`) из `ro_telemetry_raw` в вечный архив `ro_telemetry_1h` |
+| [`influxdb/downsample_1h.flux`](./influxdb/downsample_1h.flux) | Почасовая Flux-задача агрегации (`mean`, `min`, `max`, `last`, `spread`) из `ro_telemetry_raw` в вечный архив `ro_telemetry_1h` |
+| [`scripts/bootstrap_orangepi.sh`](./scripts/bootstrap_orangepi.sh) | **Автоустановка за 1 команду:** права `1883:1883`, `mDNS` `ro-server.local`, генерация паролей/токенов, запуск стека, создание бакетов и задачи Flux |
+| [`scripts/provision_devices.sh`](./scripts/provision_devices.sh) | **Автопривязка плат по сети:** находит `ro-plant.local` и `ro-hmi.local` и прописывает в их `NVS` адрес и пароли MQTT/OTA |
+| [`mikrotik_ro_setup.rsc`](./mikrotik_ro_setup.rsc) | Скрипт RouterOS для внешнего роутера `MikroTik` (NTP-сервер, локальный DNS и автопривязка IP `.10 / .20 / .21` по `host-name`) |
 | [`scripts/backup_ro_storage.sh`](./scripts/backup_ro_storage.sh) | Скрипт горячего ежедневного бэкапа InfluxDB + базы `mosquitto.db` с ротацией архивов за 30 суток |
 
 ---
@@ -501,26 +523,15 @@ curl -i -X POST "http://192.168.88.20/api/v1/config/mqtt" \
 > [!NOTE]
 > В актуальном веб-интерфейсе контроллера (`www/app.js`) маскированное поле `"***"` автоматически сохраняет ранее записанный в NVS пароль при повторном сохранении формы. При смене пароля брокера введите новый пароль в поле `Password` или выполните `curl`-команду выше.
 
-### 8.2 Настройка панели оператора `ESP32-P4-NANO + 10.1" DSI`
+### 8.2 Настройка панели оператора `ESP32-P4-NANO + 10.1" DSI` (без перекомпиляции прошивки)
 
-В проекте `esp32p4_HMI_screen` адрес брокера по умолчанию уже равен `mqtt://192.168.88.10:1883`, а учётные данные задаются перед сборкой в меню `Kconfig` (`main/Kconfig.projbuild`):
+Панель оператора хранит URI брокера, логин, пароль и URL серверов OTA в энергонезависимом разделе **`NVS` (`hmi_cfg`)** и публикует в сети `mDNS`-имя **`http://ro-hmi.local/`** (DHCP hostname: `ro-hmi`). Доступны **3 способа настройки без подключения USB и без ESP-IDF**:
 
-```bash
-cd esp32p4_HMI_screen
-idf.py menuconfig
-```
-Перейдите в раздел **`RO HMI Configuration` → `MQTT Settings`** и укажите:
-- `MQTT Broker URI` → `mqtt://192.168.88.10:1883`
-- `MQTT Client ID` → `ro_hmi`
-- `MQTT Username` → `ro_hmi`
-- `MQTT Password` → `StrongPass_HMI_2026`
+1. **Автоматически вместе с ПЛК (рекомендуется):** выполните на `Orange Pi 5` скрипт `./scripts/provision_devices.sh`.
+2. **Через встроенную веб-страницу экрана (`http://ro-hmi.local/` или `http://192.168.88.21/`):** откройте адрес в браузере, заполните карточку **«1. Быстрая привязка MQTT и OTA»** (`mqtt://192.168.88.10:1883` или `mqtt://ro-server.local:1883`, логин `ro_hmi`, пароль из `/srv/ro_system/CREDENTIALS.txt`) и нажмите **«Сохранить в NVS и переподключить MQTT»** (или отправьте `POST http://ro-hmi.local/api/v1/config/mqtt`).
+3. **Непосредственно с сенсорного экрана 10.1″:** перейдите во вкладку **«Настройки» → «Сеть»**, введите IP брокера (или нажмите кнопку **`ro-server.local`**) и нажмите **«Применить MQTT»**.
 
-Сохраните конфигурацию (`S`) и прошейте панель:
-```bash
-./build.sh flash
-```
-> [!IMPORTANT]
-> Пароль сохраняется только в локальном файле `sdkconfig` (добавлен в `.gitignore`). **Никогда не переносите `CONFIG_MQTT_PASSWORD` в версионируемый `sdkconfig.defaults`!**
+*(Дефолтные значения при чистом `NVS` задаются на этапе сборки в `idf.py menuconfig → RO HMI Configuration → MQTT Settings`; никогда не храните боевые пароли в версионируемом `sdkconfig.defaults`!).*
 
 ### 8.3 Подключение Home Assistant (опционально)
 

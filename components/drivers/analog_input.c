@@ -125,28 +125,26 @@ void analog_input_update(void)
     snapshot.device_online = online;
 
     for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
-        if (!s_config[ch].enabled) {
-            snapshot.channels[ch].valid = false;
-            snapshot.channels[ch].fault = false;
-            snapshot.channels[ch].value = 0.0f;
-            snapshot.channels[ch].raw_ma = 0.0f;
-            continue;
-        }
-
-        /* Среднее арифметическое (raw в мкА) */
+        /* Среднее арифметическое (raw в мкА) считаем для всех 8 каналов,
+         * чтобы мастер пусконаладки видел живой ток мА даже на резервных AI6..AI8. */
         uint32_t sum = 0;
         for (int j = 0; j < count; j++) {
             sum += s_ma_buf[ch][j];
         }
         uint32_t avg_uA = sum / count;
+        snapshot.channels[ch].raw_ma = online ? ((float)avg_uA / 1000.0f) : 0.0f;
+
+        if (!s_config[ch].enabled) {
+            snapshot.channels[ch].valid = false;
+            snapshot.channels[ch].fault = false;
+            snapshot.channels[ch].value = 0.0f;
+            continue;
+        }
 
         /* Sensor fault: обрыв линии или КЗ */
         bool fault_break = (avg_uA < FAULT_BREAK_UA);
         bool fault_short = (avg_uA > FAULT_SHORT_UA);
         snapshot.channels[ch].fault = fault_break || fault_short;
-
-        /* raw_mA для диагностики — всегда, даже при fault */
-        snapshot.channels[ch].raw_ma = (float)avg_uA / 1000.0f;
 
         if (snapshot.channels[ch].fault) {
             /* При fault не публикуем «реальное» давление — только NaN.

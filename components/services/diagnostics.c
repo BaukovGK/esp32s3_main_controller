@@ -17,7 +17,29 @@ static struct {
     TaskHandle_t  handle;
 } s_tasks[DIAG_MAX_TASKS];
 static int s_task_count = 0;
+static char s_ip_str[20] = "";
 static portMUX_TYPE s_tasks_mux = portMUX_INITIALIZER_UNLOCKED;
+
+void diagnostics_set_ip(const char *ip)
+{
+    portENTER_CRITICAL(&s_tasks_mux);
+    if (ip && ip[0]) {
+        strncpy(s_ip_str, ip, sizeof(s_ip_str) - 1);
+        s_ip_str[sizeof(s_ip_str) - 1] = '\0';
+    } else {
+        s_ip_str[0] = '\0';
+    }
+    portEXIT_CRITICAL(&s_tasks_mux);
+}
+
+void diagnostics_get_ip(char *buf, size_t len)
+{
+    if (!buf || len == 0) return;
+    portENTER_CRITICAL(&s_tasks_mux);
+    strncpy(buf, s_ip_str, len - 1);
+    buf[len - 1] = '\0';
+    portEXIT_CRITICAL(&s_tasks_mux);
+}
 
 void diagnostics_register_task(const char *name, TaskHandle_t handle)
 {

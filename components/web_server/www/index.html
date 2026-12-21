@@ -9,7 +9,7 @@
 <body>
 
 <header>
-  <h1>Контроллер обратного осмоса</h1>
+  <h1>Контроллер обратного осмоса <small id="v-net" style="font-size:12px;color:var(--dim);font-weight:normal"></small></h1>
   <span id="conn" class="led off"></span>
 </header>
 
@@ -43,6 +43,50 @@
     <button class="btn gray" onclick="sendCmd('set_manual')">РУЧНОЙ</button>
     <button class="btn blue" onclick="sendCmd('reset_fault')">СБРОС АВАРИИ</button>
   </div>
+</section>
+
+<!-- Мастер быстрого подключения и пусконаладки (ПНЛ) -->
+<section id="sec-comm">
+  <details>
+    <summary><h2 style="display:inline">Быстрое подключение и пусконаладка (ПНЛ)</h2></summary>
+
+    <div class="cfg-group" style="margin-top:10px">
+      <h3>1. Шина RS-485 (9600 8N2) — поиск и автопривязка приборов (только в IDLE)</h3>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn small blue" onclick="commScanRs485()">1. Сканировать шину RS-485</button>
+        <button class="btn small yellow" onclick="commAssignKws()">2. Привязать новый KWS-306L (адр. 1 → 20)</button>
+        <button class="btn small green" onclick="commVerifyAll()">3. Настроить AI (4–20 мА) и проверить 5 устр.</button>
+      </div>
+      <div id="comm-rs485-msg" style="font-size:12px;color:var(--dim);margin-bottom:6px">
+        Для нового KWS-306L с завода (адрес 1): временно отсоедините A+ модуля Waveshare AI, нажмите «Привязать KWS-306L (1 → 20)», затем верните A+ на место.
+      </div>
+      <div id="g-comm-rs485" class="alarm-grid"></div>
+    </div>
+
+    <div class="cfg-group">
+      <h3>2. Живой миллиамперметр токовых петель 4–20 мА (AI1..AI8)</h3>
+      <div class="grid" id="g-comm-ma"></div>
+    </div>
+
+    <div class="cfg-group">
+      <h3>3. Контроль цепей безопасности DI1..DI8 (NC = замкнут в норме, NO = разомкнут)</h3>
+      <div class="grid" id="g-comm-di"></div>
+    </div>
+
+    <div class="cfg-group">
+      <h3>4. Импульсный тест реле RO1..RO5 и отклика контакторов DI6..DI8 (в режиме РУЧНОЙ)</h3>
+      <div class="btn-row">
+        <button class="btn small gray" onclick="commPulseDo(1)">Тест RO1 → DI6 (Нас. подачи)</button>
+        <button class="btn small gray" onclick="commPulseDo(2)">Тест RO2 → DI7 (Нас. 1-й ст.)</button>
+        <button class="btn small gray" onclick="commPulseDo(3)">Тест RO3 → DI8 (Нас. 2-й ст.)</button>
+        <button class="btn small gray" onclick="commPulseDo(4)">Тест RO4 (ТЭН 1 с)</button>
+        <button class="btn small gray" onclick="commPulseDo(5)">Тест RO5 (Дозатор 1 с)</button>
+      </div>
+      <div id="comm-pulse-msg" style="font-size:12px;margin-top:6px;color:var(--dim)">
+        Переключите систему в «РУЧНОЙ» (при отключённых силовых автоматах двигателей) для проверки срабатывания пускателей и времени отклика DI6..DI8.
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- Аналоговые входы -->

@@ -55,6 +55,16 @@ void diagnostics_unregister_task(TaskHandle_t handle);
  */
 void diagnostics_collect(diagnostics_data_t *out);
 
+/**
+ * @brief Сохранить текущий IPv4-адрес контроллера (вызывается из обработчика Ethernet).
+ */
+void diagnostics_set_ip(const char *ip);
+
+/**
+ * @brief Прочитать текущий IPv4-адрес контроллера (пустая строка, если сеть не поднята).
+ */
+void diagnostics_get_ip(char *buf, size_t len);
+
 #ifdef __cplusplus
 }
 #endif

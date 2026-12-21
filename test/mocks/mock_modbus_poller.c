@@ -400,3 +400,36 @@ size_t modbus_poller_get_slave_addrs(uint8_t *out, size_t max_cnt)
     for (size_t i = 0; i < n; i++) out[i] = s_test_addrs[i];
     return n;
 }
+
+static bool s_poller_paused = false;
+
+void modbus_poller_set_paused(bool paused)
+{
+    s_poller_paused = paused;
+}
+
+bool modbus_poller_is_paused(void)
+{
+    return s_poller_paused;
+}
+
+void modbus_poller_reset_device_stats(void)
+{
+    s_online_ai        = true;
+    s_online_flow      = true;
+    s_online_cond10    = true;
+    s_online_cond11    = true;
+    s_online_kws_mains = true;
+}
+
+esp_err_t modbus_poller_read_input(uint8_t slave, uint16_t addr,
+                                   uint16_t *out, size_t count)
+{
+    if (out == NULL || count == 0) return ESP_ERR_INVALID_ARG;
+    if (slave == MB_ADDR_WAVESHARE_AI && s_first_ai &&
+        addr + count <= CID_AI_REG_COUNT) {
+        memcpy(out, &s_ai[addr], count * sizeof(uint16_t));
+        return ESP_OK;
+    }
+    return ESP_ERR_TIMEOUT;
+}

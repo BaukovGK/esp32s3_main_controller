@@ -44,6 +44,7 @@
 #include "diagnostics.h"
 #include "ota_manager.h"
 #include "mqtt_app.h"
+#include "mdns.h"
 
 static const char *TAG = "app_main";
 
@@ -83,6 +84,7 @@ static void eth_event_handler(void *arg, esp_event_base_t event_base,
         break;
     case ETHERNET_EVENT_DISCONNECTED:
         ESP_LOGW(TAG, "Ethernet отключён");
+        diagnostics_set_ip("");
         break;
     case ETHERNET_EVENT_START:
         ESP_LOGI(TAG, "Ethernet запущен");
@@ -100,8 +102,25 @@ static void got_ip_event_handler(void *arg, esp_event_base_t event_base,
 {
     ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
     const esp_netif_ip_info_t *ip_info = &event->ip_info;
-    ESP_LOGI(TAG, "Получен IP: " IPSTR ", маска: " IPSTR ", шлюз: " IPSTR,
-             IP2STR(&ip_info->ip), IP2STR(&ip_info->netmask), IP2STR(&ip_info->gw));
+    char ip_str[20];
+    snprintf(ip_str, sizeof(ip_str), IPSTR, IP2STR(&ip_info->ip));
+    diagnostics_set_ip(ip_str);
+    mqtt_app_request_ota_publish();
+    ESP_LOGI(TAG, "Получен IP: %s (http://ro-plant.local/), маска: " IPSTR ", шлюз: " IPSTR,
+             ip_str, IP2STR(&ip_info->netmask), IP2STR(&ip_info->gw));
+}
+
+static void init_mdns_service(void)
+{
+    esp_err_t err = mdns_init();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "mdns_init failed: %s — продолжаем без mDNS", esp_err_to_name(err));
+        return;
+    }
+    mdns_hostname_set("ro-plant");
+    mdns_instance_name_set("RO Plant PLC (ESP32-S3)");
+    mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
+    ESP_LOGI(TAG, "mDNS запущен: http://ro-plant.local/");
 }
 
 /* --- Health-check task: одноразовый старт-ап аудит Modbus-устройств --- */
@@ -169,6 +188,7 @@ static esp_err_t init_ethernet(void)
     if (eth_port_cnt > 0) {
         esp_netif_config_t cfg = ESP_NETIF_DEFAULT_ETH();
         esp_netif_t *eth_netif = esp_netif_new(&cfg);
+        esp_netif_set_hostname(eth_netif, "ro-plant");
         esp_eth_netif_glue_handle_t glue = esp_eth_new_netif_glue(eth_handles[0]);
         ESP_RETURN_ON_ERROR(esp_netif_attach(eth_netif, glue), TAG, "netif attach");
     }
@@ -267,8 +287,9 @@ void app_main(void)
         ESP_LOGW(TAG, "hal_rgb_init failed — продолжаем без RGB-индикации");
     }
 
-    /* 5. Ethernet W5500 */
+    /* 5. Ethernet W5500 + mDNS (http://ro-plant.local/) */
     ESP_ERROR_CHECK(init_ethernet());
+    init_mdns_service();
 
     /* 6. Modbus Master */
     ESP_ERROR_CHECK(modbus_poller_init());

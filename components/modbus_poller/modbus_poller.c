@@ -397,25 +397,27 @@ void modbus_poller_task(void *arg)
     size_t slow_rr = 1;
 
     while (1) {
-        int64_t now = esp_timer_get_time() / 1000;  /* мс */
+        if (!modbus_poller_is_paused()) {
+            int64_t now = esp_timer_get_time() / 1000;  /* мс */
 
-        /* 1. Высокий приоритет: аналоговые датчики давления и температуры */
-        (void)poll_single_entry(&s_poll_table[0], now);
+            /* 1. Высокий приоритет: аналоговые датчики давления и температуры */
+            (void)poll_single_entry(&s_poll_table[0], now);
 
-        /* 2. Не более одного созревшего медленного запроса между проверками AI */
-        now = esp_timer_get_time() / 1000;
-        if (POLL_TABLE_SIZE > 1) {
-            size_t slow_cnt = POLL_TABLE_SIZE - 1;
-            for (size_t step = 0; step < slow_cnt; step++) {
-                size_t idx = 1 + ((slow_rr - 1 + step) % slow_cnt);
-                if (poll_single_entry(&s_poll_table[idx], now)) {
-                    slow_rr = 1 + (idx % slow_cnt);
-                    break;
+            /* 2. Не более одного созревшего медленного запроса между проверками AI */
+            now = esp_timer_get_time() / 1000;
+            if (POLL_TABLE_SIZE > 1) {
+                size_t slow_cnt = POLL_TABLE_SIZE - 1;
+                for (size_t step = 0; step < slow_cnt; step++) {
+                    size_t idx = 1 + ((slow_rr - 1 + step) % slow_cnt);
+                    if (poll_single_entry(&s_poll_table[idx], now)) {
+                        slow_rr = 1 + (idx % slow_cnt);
+                        break;
+                    }
                 }
             }
         }
 
-        /* Кормим watchdog (Phase-1: K-5) */
+        /* Кормим watchdog (Phase-1: K-5) даже во время сервисной паузы ПНЛ */
         if (s_wdt_handle >= 0) {
             watchdog_feed_h(s_wdt_handle);
         }
@@ -598,6 +600,49 @@ size_t modbus_poller_get_slave_addrs(uint8_t *out, size_t max_cnt)
  * сериализацией доступа к шине внутри стека, поэтому брать s_data_mutex не
  * требуется. Регистры передаются массивом uint16_t в host-endian, библиотека
  * сама делает byte-swap при формировании PDU. */
+
+static volatile bool s_poller_paused = false;
+
+void modbus_poller_set_paused(bool paused)
+{
+    s_poller_paused = paused;
+}
+
+bool modbus_poller_is_paused(void)
+{
+    return s_poller_paused;
+}
+
+void modbus_poller_reset_device_stats(void)
+{
+    if (!data_lock_timeout("reset_stats", 200, true)) {
+        return;
+    }
+    for (size_t i = 0; i < POLL_TABLE_SIZE; i++) {
+        s_poll_table[i].error_count = 0;
+        s_poll_table[i].last_poll_ms = 0;
+    }
+    data_unlock();
+}
+
+esp_err_t modbus_poller_read_input(uint8_t slave, uint16_t addr,
+                                   uint16_t *out, size_t count)
+{
+    if (out == NULL || count == 0 || count > 125) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (s_master_ctx == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    mb_param_request_t req = {
+        .slave_addr = slave,
+        .command    = MB_FC_READ_INPUT_REGISTER,
+        .reg_start  = addr,
+        .reg_size   = (uint16_t)count,
+    };
+    return mbc_master_send_request(s_master_ctx, &req, out);
+}
 
 esp_err_t modbus_poller_read_holding(uint8_t slave, uint16_t addr,
                                      uint16_t *out, size_t count)

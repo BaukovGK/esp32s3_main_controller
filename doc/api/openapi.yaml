@@ -29,10 +29,10 @@ info:
 
 servers:
   - url: 'http://{controller_ip}'
-    description: Локальный HTTP-сервер контроллера (порт 80, сеть MikroTik + MyPads 5*100Mb)
+    description: Локальный HTTP-сервер контроллера (порт 80, mDNS http://ro-plant.local/ или IP в сети MikroTik + MyPads 5*100Mb)
     variables:
       controller_ip:
-        default: '192.168.88.20'
+        default: 'ro-plant.local'
 
 components:
   securitySchemes:
@@ -184,6 +184,11 @@ components:
           type: number
           format: float
           nullable: true
+        ma:
+          type: number
+          format: float
+          nullable: true
+          description: Сырой ток петли 4–20 мА (0.00..25.00 мА, null если Slave 1 offline)
         unit:
           type: string
           enum: [bar, C]
@@ -330,6 +335,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AnalogChannel'
+        ai_ma:
+          type: array
+          minItems: 8
+          maxItems: 8
+          description: Сырые токи мА всех 8 каналов модуля Waveshare AI 8CH (AI1..AI8) для мастера пусконаладки
+          items:
+            type: number
+            format: float
+            nullable: true
         flow:
           type: array
           items:
@@ -345,6 +359,12 @@ components:
           $ref: '#/components/schemas/PowerMainsStatus'
         telemetry:
           $ref: '#/components/schemas/Telemetry'
+        ip:
+          type: string
+          example: '192.168.88.20'
+        mdns:
+          type: string
+          example: 'ro-plant.local'
         uptime_s:
           type: integer
 
@@ -558,6 +578,8 @@ components:
         heap_free: { type: integer }
         heap_min: { type: integer }
         uptime_s: { type: integer }
+        ip: { type: string, example: '192.168.88.20' }
+        mdns: { type: string, example: 'ro-plant.local' }
         stack:
           type: object
           additionalProperties:
@@ -1125,6 +1147,88 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/v1/commissioning/rs485/scan:
+    post:
+      summary: Сканирование шины RS-485 (9600 8N2) с определением типов приборов и коллизий заводских адресов
+      description: |
+        Временно приостанавливает фоновый опрос и проверяет адреса `1, 2, 5, 10, 11, 20`.
+        Различает `Waveshare AI 8CH` (`0x8000`) и заводской `KWS-306L` (`0x000C`) на `Slave 1`,
+        а также обнаруживает заводской `СЛ21` на `Slave 5`. Доступно только в `IDLE`/`FAULT` (`DO=0`).
+      tags: [Commissioning]
+      responses:
+        '200':
+          description: Результаты сканирования шины RS-485
+        '401':
+          description: Unauthorized
+        '409':
+          description: Установка работает (не IDLE / DO != 0)
+
+  /api/v1/commissioning/kws/assign:
+    post:
+      summary: 1-клик перепрограммирование адреса счётчика KWS-306L (по умолчанию Slave 1 -> 20)
+      description: |
+        Проверяет отсутствие `Waveshare AI 8CH` на исходном адресе (защита от перезаписи),
+        записывает `0x0214` (9600 бод, Slave 20) в регистр `0x000C` и верифицирует чтение напряжений `Ua/Ub/Uc` по новому адресу.
+      tags: [Commissioning]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                from_addr: { type: integer, default: 1 }
+                to_addr: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Адрес KWS-306L успешно изменён и проверен
+        '400':
+          description: Некорректный JSON или адрес
+        '401':
+          description: Unauthorized
+        '409':
+          description: Конфликт на Slave 1, счётчик не ответил или установка не в IDLE
+
+  /api/v1/commissioning/verify:
+    post:
+      summary: Повторная автонастройка Waveshare AI (4–20 мА) и проверка всех 5 устройств RS-485 без перезагрузки ПЛК
+      tags: [Commissioning]
+      responses:
+        '200':
+          description: Результат проверки всех 5 ведомых устройств
+        '401':
+          description: Unauthorized
+        '409':
+          description: Установка не в IDLE
+
+  /api/v1/commissioning/pulse_do:
+    post:
+      summary: Импульсный тест реле RO1..RO5 с измерением времени отклика контактора DI6..DI8 (мс)
+      description: |
+        Разрешено только в режиме `MANUAL` при замкнутом `E-STOP` (`DI5`). Включает выбранное реле
+        на `duration_ms` (200..3000 мс, по умолчанию 1200 мс), измеряет задержку срабатывания
+        обратной связи `DI6..DI8` и гарантированно выключает реле (`DO=0`).
+      tags: [Commissioning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel]
+              properties:
+                channel: { type: integer, minimum: 1, maximum: 5 }
+                duration_ms: { type: integer, minimum: 200, maximum: 3000, default: 1200 }
+      responses:
+        '200':
+          description: Результат импульсного теста и время отклика контактора в мс
+        '400':
+          description: Некорректный номер канала
+        '401':
+          description: Unauthorized
+        '409':
+          description: Установка не в режиме MANUAL или активен E-STOP
+
 tags:
   - name: Static
     description: Встроенная статика HMI
@@ -1136,3 +1240,5 @@ tags:
     description: Управляющие команды (state machine, ручной режим, buzzer)
   - name: OTA
     description: Сетевое обновление прошивки контроллера и управление A/B-слотами
+  - name: Commissioning
+    description: Мастер быстрого подключения, сканирования RS-485 и проверки клемм (ПНЛ)

@@ -55,8 +55,15 @@ function update(d){
     wb.style.display=waitWash?'':'none';
   }
 
+  /* Сетевое имя и IP в шапке */
+  if($('v-net')){
+    $('v-net').textContent=(d.ip?('['+d.ip+' / '+(d.mdns||'ro-plant.local')+']'):'');
+  }
+
   /* Аналоговые */
   renderAnalog(d.analog||[]);
+  renderCommMa(d.ai_ma||[]);
+  renderCommDi(d.di||0);
   /* Расход */
   renderFlow(d.flow||[]);
   /* Кондуктометры */
@@ -98,9 +105,118 @@ function renderAnalog(arr){
   arr.forEach(a=>{
     const c=document.createElement('div');
     c.className='card'+(a.fault?' fault':'');
-    c.innerHTML='<label>'+a.name+'</label><span class="val">'+v(a.value)+'</span><span class="unit">'+a.unit+'</span>';
+    const maTxt=(a.ma!==null&&a.ma!==undefined)?('<span class="sub">'+Number(a.ma).toFixed(2)+' мА</span>'):'';
+    c.innerHTML='<label>'+a.name+'</label><span class="val">'+v(a.value)+'</span><span class="unit">'+a.unit+'</span>'+maTxt;
     g.appendChild(c);
   });
+}
+
+const AI_CH_LABELS=['AI1 (P1 0..6 бар)','AI2 (P2 0..6 бар)','AI3 (P3 0..40 бар)','AI4 (P4 0..10 бар)','AI5 (T 0..100°C)','AI6 (резерв)','AI7 (резерв)','AI8 (резерв)'];
+function renderCommMa(maArr){
+  const g=$('g-comm-ma');
+  if(!g) return;
+  g.innerHTML='';
+  for(let i=0;i<8;i++){
+    const ma=(i<maArr.length)?maArr[i]:null;
+    const active=(i<5);
+    let st='Модуль AI offline', cls=active?' fault':'';
+    if(ma!==null&&ma!==undefined){
+      if(ma<0.5){st=active?'ОБРЫВ / нет +24В':'Свободен (0 мА)'; cls=active?' fault':'';}
+      else if(ma<3.5){st='Ниже 3.5 мА (авария)'; cls=' fault';}
+      else if(ma<=20.5){st='Норма петли 4–20 мА'; cls='';}
+      else {st='КЗ линии (>20.5 мА)!'; cls=' fault';}
+    }
+    const c=document.createElement('div');
+    c.className='card'+cls;
+    c.innerHTML='<label>'+AI_CH_LABELS[i]+'</label><span class="val">'+(ma===null||ma===undefined?'---':Number(ma).toFixed(2)+' мА')+'</span><span class="sub">'+st+'</span>';
+    g.appendChild(c);
+  }
+}
+
+const DI_COMM_META=[
+  ['DI1: Уровень исходной','NC',true,'Вода есть (замкнут)','ПУСТО / нет перемычки XT4:1'],
+  ['DI2: Уровень промбака','NC',true,'Вода есть (замкнут)','ПУСТО / нет перемычки XT4:2'],
+  ['DI3: Промбак полон','NO',false,'Бак ПОЛОН','Норма (не полон)'],
+  ['DI4: Бак пермеата полон','NO',false,'Бак ПОЛОН','Норма (не полон)'],
+  ['DI5: Грибок E-STOP','NC',true,'НОРМА (цепь замкнута)','АВАРИЙНЫЙ СТОП! Проверьте XT4:5'],
+  ['DI6: Контактор насоса 1','NO',false,'Включён (замкнут)','Выключен'],
+  ['DI7: Контактор насоса 2','NO',false,'Включён (замкнут)','Выключен'],
+  ['DI8: Контактор насоса 3','NO',false,'Включён (замкнут)','Выключен']
+];
+function renderCommDi(diMask){
+  const g=$('g-comm-di');
+  if(!g) return;
+  g.innerHTML='';
+  DI_COMM_META.forEach(([title,type,needClosed,txt1,txt0],idx)=>{
+    const bit=(diMask>>idx)&1;
+    const warn=(needClosed&&!bit);
+    const c=document.createElement('div');
+    c.className='card'+(warn?' fault':'');
+    c.innerHTML='<label>'+title+' ['+type+']</label><span class="val" style="font-size:14px">'+(bit?'1 (ЗАМКН.)':'0 (РАЗОМКН.)')+'</span><span class="sub">'+(bit?txt1:txt0)+'</span>';
+    g.appendChild(c);
+  });
+}
+
+async function commScanRs485(){
+  const msg=$('comm-rs485-msg'), grid=$('g-comm-rs485');
+  msg.textContent='Сканирование шины RS-485 (9600 8N2)... подождите ~2–3 с';
+  grid.innerHTML='';
+  try{
+    const r=await fetch('/api/v1/commissioning/rs485/scan',{method:'POST'});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'ошибка');return;}
+    msg.textContent='Сканирование завершено:';
+    (d.devices||[]).forEach(dev=>{
+      const row=document.createElement('div');
+      const cat=dev.warning?'cat-WARNING':(dev.online?'cat-INFO':(dev.addr===5?'cat-INFO':'cat-ALARM'));
+      row.className='alarm-item '+cat;
+      row.innerHTML='<span class="alarm-cat">Addr '+dev.addr+'</span>'
+        +'<span><b>'+dev.detected+'</b> — '+dev.hint+'</span>';
+      grid.appendChild(row);
+    });
+  }catch(e){msg.textContent='Ошибка связи с контроллером';}
+}
+
+async function commAssignKws(){
+  if(!confirm('Перепрограммировать новый счётчик KWS-306L с заводского адреса 1 на рабочий адрес 20 (9600 бод)?\nУбедитесь, что клемма A+ модуля Waveshare AI временно отсоединена.')) return;
+  const msg=$('comm-rs485-msg');
+  msg.textContent='Запись регистра 0x000C = 0x0214 в KWS-306L...';
+  try{
+    const r=await fetch('/api/v1/commissioning/kws/assign',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"from_addr":1,"to_addr":20}'});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'ошибка');alert(d.error||'Ошибка');return;}
+    msg.textContent='Успешно! KWS-306L отвечает на адресе '+d.to_addr+(d.verified?(' (Ua='+v(d.ua)+'В, Ub='+v(d.ub)+'В, Uc='+v(d.uc)+'В)'):'')+'. Теперь подключите обратно провод A+ модуля Waveshare AI.';
+  }catch(e){msg.textContent='Ошибка связи';}
+}
+
+async function commVerifyAll(){
+  const msg=$('comm-rs485-msg');
+  msg.textContent='Перевод Waveshare AI в режим 4–20 мА и проверка всех 5 приборов...';
+  try{
+    const r=await fetch('/api/v1/commissioning/verify',{method:'POST'});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'ошибка');return;}
+    msg.textContent=(d.all_passed?'✅ ':'⚠️ ')+(d.message||'Готово');
+    pollDiag();
+  }catch(e){msg.textContent='Ошибка связи';}
+}
+
+async function commPulseDo(ch){
+  const msg=$('comm-pulse-msg');
+  msg.textContent='Тестовый импульс на RO'+ch+'...';
+  try{
+    const r=await fetch('/api/v1/commissioning/pulse_do',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:ch,duration_ms:1200})});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'переключите в РУЧНОЙ режим');return;}
+    if(d.feedback_di>0){
+      msg.textContent=d.confirmed
+        ?('✅ RO'+ch+' -> контактор DI'+d.feedback_di+' замкнулся за '+d.latency_ms+' мс (цепь исправна)')
+        :('⚠️ RO'+ch+' сработало, но контакт обратной связи DI'+d.feedback_di+' НЕ замкнулся за 1200 мс!');
+    } else {
+      msg.textContent='✅ Импульс RO'+ch+' выполнен (1.2 с, реле отключено)';
+    }
+    poll();
+  }catch(e){msg.textContent='Ошибка связи';}
 }
 
 function renderFlow(arr){

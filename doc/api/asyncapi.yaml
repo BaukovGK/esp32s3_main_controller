@@ -830,6 +830,10 @@ components:
           pending_verify: { type: boolean }
           rollback_available: { type: boolean }
           allowed: { type: boolean }
+          ip:
+            type: string
+            example: '192.168.88.20'
+            description: 'Текущий IPv4-адрес контроллера (mDNS: ro-plant.local)'
           error: { type: string }
 
     CommandOtaMessage:

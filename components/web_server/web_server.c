@@ -9,7 +9,7 @@
 
 static const char *TAG = "httpd";
 
-#define WEB_MAX_URI_HANDLERS  24    /* 19 используем + запас */
+#define WEB_MAX_URI_HANDLERS  32    /* 27 используем (status + cmd + ota + ПНЛ) + запас */
 #define WEB_STACK_SIZE        6144  /* увеличен для cJSON */
 
 static httpd_handle_t s_server = NULL;
@@ -19,6 +19,7 @@ void web_static_register(httpd_handle_t server);
 void web_api_register_status(httpd_handle_t server);
 void web_api_register_commands(httpd_handle_t server);
 void web_ota_register(httpd_handle_t server);
+void web_commissioning_register(httpd_handle_t server);
 
 esp_err_t web_server_start(void)
 {
@@ -43,6 +44,7 @@ esp_err_t web_server_start(void)
     web_api_register_status(s_server);
     web_api_register_commands(s_server);
     web_ota_register(s_server);
+    web_commissioning_register(s_server);
 
     ESP_LOGI(TAG, "HTTP-сервер запущен");
     return ESP_OK;

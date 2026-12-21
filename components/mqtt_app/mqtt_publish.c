@@ -361,6 +361,9 @@ void mqtt_publish_ota_status(esp_mqtt_client_handle_t client)
     cJSON *root = cJSON_CreateObject();
     if (!root) return;
 
+    char ip_buf[24] = {0};
+    diagnostics_get_ip(ip_buf, sizeof(ip_buf));
+
     cJSON_AddStringToObject(root, "state", ota_state_str(st.state));
     cJSON_AddNumberToObject(root, "progress", st.progress_pct);
     cJSON_AddNumberToObject(root, "bytes_written", st.bytes_written);
@@ -372,6 +375,7 @@ void mqtt_publish_ota_status(esp_mqtt_client_handle_t client)
     cJSON_AddBoolToObject(root, "pending_verify", st.pending_verify);
     cJSON_AddBoolToObject(root, "rollback_available", st.rollback_available);
     cJSON_AddBoolToObject(root, "allowed", st.allowed);
+    cJSON_AddStringToObject(root, "ip", ip_buf);
     cJSON_AddStringToObject(root, "error", st.last_error);
 
     char *json = cJSON_PrintUnformatted(root);
