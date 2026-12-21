@@ -178,7 +178,7 @@ static esp_err_t check_urzh(void)
     return ok ? ESP_OK : ESP_FAIL;
 }
 
-/* --- 3. СЛ21 (две штуки на slaves 10/11) --- */
+/* --- 3. СЛ21 (СЛ21-201-100Т на slave 10, СЛ21-101-100Т на slave 11) --- */
 static esp_err_t check_sl21(uint8_t slave_addr, const char *label)
 {
     if (!modbus_poller_is_device_online(slave_addr)) {
@@ -190,22 +190,21 @@ static esp_err_t check_sl21(uint8_t slave_addr, const char *label)
     conductivity_data_t cd;
     conductivity_get_data(&cd);
 
-    /* Mapping slave → пара логических каналов (см. conductivity.h):
-     *   slave 10 → COND_CH_FEED, COND_CH_PERM1
-     *   slave 11 → COND_CH_PERM2, COND_CH_CONC
-     */
-    int ch_a, ch_b;
+    int channels[2] = { -1, -1 };
+    int ch_cnt = 0;
     if (slave_addr == MB_ADDR_SL21_201) {
-        ch_a = COND_CH_FEED;  ch_b = COND_CH_PERM1;
+        channels[0] = COND_CH_FEED;
+        channels[1] = COND_CH_PERM1;
+        ch_cnt = 2;
     } else if (slave_addr == MB_ADDR_SL21_101) {
-        ch_a = COND_CH_PERM2; ch_b = COND_CH_CONC;
+        channels[0] = COND_CH_PERM2;
+        ch_cnt = 1;
     } else {
         return ESP_ERR_INVALID_ARG;
     }
 
     bool ok = true;
-    int channels[2] = { ch_a, ch_b };
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < ch_cnt; i++) {
         int ch = channels[i];
         if (!cd.channel_ok[ch]) continue;
         float c = cd.conductivity_uS[ch];
@@ -229,41 +228,44 @@ static esp_err_t check_sl21(uint8_t slave_addr, const char *label)
     return ok ? ESP_OK : ESP_FAIL;
 }
 
-/* --- 4. KWS-306L --- */
-static esp_err_t check_kws(pump_id_t pump, const char *label, uint8_t slave_addr)
+/* --- 4. KWS-306L (вводной трёхфазный счётчик, slave 20) --- */
+static esp_err_t check_kws_mains(void)
 {
-    if (!power_meter_is_online(pump)) {
-        ESP_LOGW(TAG, "%s (slave %d): offline на момент health-check",
-                 label, slave_addr);
+    if (!power_meter_is_online()) {
+        ESP_LOGW(TAG, "KWS-306L ввод (slave %d): offline на момент health-check",
+                 MB_ADDR_KWS_MAINS);
         return ESP_FAIL;
     }
     power_meter_data_t pm;
-    power_meter_get_data(pump, &pm);
+    power_meter_get_data(&pm);
     if (!pm.valid) {
-        ESP_LOGW(TAG, "%s (slave %d): данные ещё не валидны (нет первого опроса?)",
-                 label, slave_addr);
+        ESP_LOGW(TAG, "KWS-306L ввод (slave %d): данные ещё не валидны",
+                 MB_ADDR_KWS_MAINS);
         return ESP_FAIL;
     }
     bool ok = true;
-    if (!isfinite(pm.voltage_V) ||
-        pm.voltage_V < KWS_VOLTAGE_MIN_V || pm.voltage_V > KWS_VOLTAGE_MAX_V) {
-        ESP_LOGW(TAG, "%s: voltage=%.1f В вне [%.0f..%.0f]",
-                 label, (double)pm.voltage_V,
-                 (double)KWS_VOLTAGE_MIN_V, (double)KWS_VOLTAGE_MAX_V);
-        alarm_raise(ALARM_KWS_RANGE_OOR, ALARM_CAT_ALARM, pm.voltage_V);
-        ok = false;
+    for (int p = 0; p < PM_PHASE_COUNT; p++) {
+        float u = pm.voltage_V[p];
+        if (!isfinite(u) || u < KWS_VOLTAGE_MIN_V || u > KWS_VOLTAGE_MAX_V) {
+            ESP_LOGW(TAG, "KWS-306L фаза L%d: voltage=%.1f В вне [%.0f..%.0f]",
+                     p + 1, (double)u,
+                     (double)KWS_VOLTAGE_MIN_V, (double)KWS_VOLTAGE_MAX_V);
+            alarm_raise(ALARM_KWS_RANGE_OOR, ALARM_CAT_ALARM, u);
+            ok = false;
+        }
     }
     if (isfinite(pm.temperature_C) && pm.temperature_C > KWS_TEMP_MAX_C) {
-        ESP_LOGW(TAG, "%s: t=%.1f°C > %.0f", label,
+        ESP_LOGW(TAG, "KWS-306L: t=%.1f°C > %.0f",
                  (double)pm.temperature_C, (double)KWS_TEMP_MAX_C);
         alarm_raise(ALARM_KWS_RANGE_OOR, ALARM_CAT_ALARM, pm.temperature_C);
         ok = false;
     }
     if (ok) {
-        ESP_LOGI(TAG, "%s (slave %d): sanity OK (V=%.1f I=%.3f W=%.1f T=%.1f)",
-                 label, slave_addr,
-                 (double)pm.voltage_V, (double)pm.current_A,
-                 (double)pm.power_W, (double)pm.temperature_C);
+        ESP_LOGI(TAG, "KWS-306L (slave %d): sanity OK (Ua=%.1f Ub=%.1f Uc=%.1f P=%.1f Вт E=%.2f кВт·ч T=%.1f°C)",
+                 MB_ADDR_KWS_MAINS,
+                 (double)pm.voltage_V[0], (double)pm.voltage_V[1], (double)pm.voltage_V[2],
+                 (double)pm.power_total_W, (double)pm.energy_total_kWh,
+                 (double)pm.temperature_C);
     }
     return ok ? ESP_OK : ESP_FAIL;
 }
@@ -271,21 +273,20 @@ static esp_err_t check_kws(pump_id_t pump, const char *label, uint8_t slave_addr
 /* --- Top-level --- */
 esp_err_t mb_device_check_run(void)
 {
-    ESP_LOGI(TAG, "=== Modbus device health check ===");
+    ESP_LOGI(TAG, "=== Modbus device health check (5 устройств) ===");
     int failures = 0;
 
-    if (check_waveshare_ai()                                    != ESP_OK) failures++;
-    if (check_sl21(MB_ADDR_SL21_201, "СЛ21 #10")                != ESP_OK) failures++;
-    if (check_sl21(MB_ADDR_SL21_101, "СЛ21 #11")                != ESP_OK) failures++;
-    if (check_urzh()                                            != ESP_OK) failures++;
-    if (check_kws(PUMP_LP, "KWS НД", MB_ADDR_KWS_PUMP_LP)       != ESP_OK) failures++;
-    if (check_kws(PUMP_HP, "KWS ВД", MB_ADDR_KWS_PUMP_HP)       != ESP_OK) failures++;
+    if (check_waveshare_ai()                                != ESP_OK) failures++;
+    if (check_sl21(MB_ADDR_SL21_201, "СЛ21-201-100Т #10")   != ESP_OK) failures++;
+    if (check_sl21(MB_ADDR_SL21_101, "СЛ21-101-100Т #11")   != ESP_OK) failures++;
+    if (check_urzh()                                        != ESP_OK) failures++;
+    if (check_kws_mains()                                   != ESP_OK) failures++;
 
     if (failures == 0) {
-        ESP_LOGI(TAG, "=== Все 6 устройств прошли health check ===");
+        ESP_LOGI(TAG, "=== Все 5 устройств прошли health check ===");
         return ESP_OK;
     } else {
-        ESP_LOGW(TAG, "=== Health check: %d из 6 устройств с проблемами ===",
+        ESP_LOGW(TAG, "=== Health check: %d из 5 устройств с проблемами ===",
                  failures);
         alarm_raise(ALARM_DEV_CHECK_FAILED, ALARM_CAT_ALARM, (float)failures);
         return ESP_FAIL;

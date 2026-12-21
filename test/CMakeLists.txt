@@ -1,12 +1,27 @@
 cmake_minimum_required(VERSION 3.16)
 project(ro_plant_tests C)
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(CJSON REQUIRED libcjson)
-add_library(host_cjson INTERFACE)
-target_include_directories(host_cjson INTERFACE ${CJSON_INCLUDE_DIRS})
-target_link_directories(host_cjson INTERFACE ${CJSON_LIBRARY_DIRS})
-target_link_libraries(host_cjson INTERFACE ${CJSON_LIBRARIES})
+find_package(PkgConfig QUIET)
+if(PKG_CONFIG_FOUND)
+    pkg_check_modules(CJSON QUIET libcjson)
+endif()
+if(NOT CJSON_FOUND)
+    find_path(CJSON_INCLUDE_DIRS NAMES cJSON.h PATH_SUFFIXES cjson PATHS /opt/homebrew/include /usr/local/include)
+    find_library(CJSON_LIBRARIES NAMES cjson PATHS /opt/homebrew/lib /usr/local/lib)
+    if(CJSON_INCLUDE_DIRS AND CJSON_LIBRARIES)
+        set(CJSON_FOUND TRUE)
+    endif()
+endif()
+if(CJSON_FOUND)
+    add_library(host_cjson INTERFACE)
+    target_include_directories(host_cjson INTERFACE ${CJSON_INCLUDE_DIRS})
+    if(CJSON_LIBRARY_DIRS)
+        target_link_directories(host_cjson INTERFACE ${CJSON_LIBRARY_DIRS})
+    endif()
+    target_link_libraries(host_cjson INTERFACE ${CJSON_LIBRARIES})
+else()
+    message(STATUS "libcjson not found on host — skipping cJSON-dependent MQTT host tests (install via: brew install pkg-config cjson)")
+endif()
 
 # ===========================================
 # Пути к исходникам проекта
@@ -205,20 +220,30 @@ add_host_test(test_mb_device_check
     LIBS mocks_drivers
 )
 
-# 12. test_mqtt_subscribe: реальный MQTT-обработчик + cJSON + транспортные моки
-add_host_test(test_mqtt_subscribe
-    SRCS test_mqtt_subscribe.c
-         "${COMP_DIR}/mqtt_app/mqtt_subscribe.c"
-         mocks/mock_mqtt_client.c
-         mocks/mock_mqtt_dependencies.c
-    LIBS mock_config host_cjson
-)
+if(CJSON_FOUND)
+    # 12. test_mqtt_subscribe: реальный MQTT-обработчик + cJSON + транспортные моки
+    add_host_test(test_mqtt_subscribe
+        SRCS test_mqtt_subscribe.c
+             "${COMP_DIR}/mqtt_app/mqtt_subscribe.c"
+             mocks/mock_mqtt_client.c
+             mocks/mock_mqtt_dependencies.c
+        LIBS mock_config host_cjson
+    )
 
-# 13. test_mqtt_publish: реальная сериализация retained config snapshots
-add_host_test(test_mqtt_publish
-    SRCS test_mqtt_publish.c
-         "${COMP_DIR}/mqtt_app/mqtt_publish.c"
-         mocks/mock_mqtt_client.c
-         mocks/mock_mqtt_publish_dependencies.c
-    LIBS mocks_core mock_config mock_power_meter_lib host_cjson
+    # 13. test_mqtt_publish: реальная сериализация retained config snapshots
+    add_host_test(test_mqtt_publish
+        SRCS test_mqtt_publish.c
+             "${COMP_DIR}/mqtt_app/mqtt_publish.c"
+             mocks/mock_mqtt_client.c
+             mocks/mock_mqtt_publish_dependencies.c
+        LIBS mocks_core mock_config mock_power_meter_lib host_cjson
+    )
+endif()
+
+# 14. test_ota_manager: валидация образа ESP32-S3 vs ESP32-P4, блокировки безопасности и потоковая запись
+add_host_test(test_ota_manager
+    SRCS test_ota_manager.c
+         "${COMP_DIR}/services/ota_manager.c"
+         "${COMP_DIR}/services/alarm_manager.c"
+    LIBS mocks_core
 )

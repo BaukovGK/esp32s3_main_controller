@@ -113,9 +113,14 @@ esp_err_t hal_gpio_init(void)
 
     s_do_state = 0x00;
 
-    /* Начальное чтение DI */
+    /* Начальное чтение DI непосредственно с пинов оптопар (LOW = сигнал 24В есть → бит 1),
+     * чтобы NC-входы (DI1 источник, DI2 промбак, DI5 E-STOP) сразу после старта
+     * отражали реальное замкнутое состояние без ложной аварии в первые 50 мс. */
     s_di_stable = 0;
     for (int i = 0; i < BOARD_DI_COUNT; i++) {
+        if (gpio_get_level(s_di_gpios[i]) == 0) {
+            s_di_stable |= (1 << i);
+        }
         s_debounce_cnt[i] = 0;
     }
 
@@ -222,8 +227,10 @@ uint8_t hal_gpio_read_do_state(void)
 
 bool hal_gpio_is_estop_raw(void)
 {
-    /* DI5 = s_di_gpios[4], инверсия: LOW = активен */
-    return (gpio_get_level(s_di_gpios[4]) == 0);
+    /* DI5 (BOARD_DI_ESTOP) — нормально-замкнутый (NC) грибок E-STOP:
+     *  - в НОРМЕ 24В подано на оптопару → транзистор открыт → GPIO = LOW (0)
+     *  - при АВАРИИ (грибок нажат или обрыв провода) ток пропадает → GPIO = HIGH (1) */
+    return (gpio_get_level(s_di_gpios[BOARD_DI_ESTOP - 1]) != 0);
 }
 
 esp_err_t hal_gpio_verify_do(void)

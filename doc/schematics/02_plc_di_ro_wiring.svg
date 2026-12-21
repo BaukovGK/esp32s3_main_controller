@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100">
+  <rect width="1600" height="1100" fill="#ffffff"/>
+  <rect x="12" y="12" width="1576" height="1076" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+  <rect x="24" y="24" width="1552" height="64" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 2. СХЕМА ПОДКЛЮЧЕНИЯ ПЛК WAVESHARE ESP32-S3-POE-ETH-8DI-8RO (DI1–DI8, RO1–RO8)</text>
+  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#cbd5e1" text-anchor="start">Оптоизолированные входы DI1–DI8 (общий COM = +24V, коммутация 0V24) • Релейные выходы CH1–CH8 (TCA9554 0x20) • Защита индуктивных катушек</text>
+  <rect x="1370" y="38" width="190" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 2 / 4</text>
+  <line x1="60" y1="120" x2="1540" y2="120" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="65" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">+24V_DI (от XT2:+24V через FU5 0.5A)</text>
+  <line x1="60" y1="145" x2="1540" y2="145" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="65" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#334155" text-anchor="start">0V24 / DGND (от XT2:0V24)</text>
+  <circle cx="110" cy="145" r="4" fill="#334155"/>
+  <line x1="110" y1="145" x2="110" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="36" y="190" width="148" height="92" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="110" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">SL1 (NC)</text>
+  <line x1="92" y1="232" x2="104" y2="232" stroke="#d97706" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="116" y1="232" x2="128" y2="232" stroke="#d97706" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="104" y1="232" x2="117" y2="224" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="116" y1="222" x2="116" y2="232" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="110" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Нижний ур. исходной</text>
+  <text x="110" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">0=пусто, 1=вода</text>
+  <line x1="110" y1="282" x2="110" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="110" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="107.5" y1="327.5" x2="112.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="119" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI1</text>
+  <line x1="110" y1="330" x2="110" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="275" cy="145" r="4" fill="#334155"/>
+  <line x1="275" y1="145" x2="275" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="201" y="190" width="148" height="92" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="275" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">SL2 (NC)</text>
+  <line x1="257" y1="232" x2="269" y2="232" stroke="#d97706" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="281" y1="232" x2="293" y2="232" stroke="#d97706" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="269" y1="232" x2="282" y2="224" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="281" y1="222" x2="281" y2="232" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="275" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Нижний ур. промбака</text>
+  <text x="275" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">0=пусто, 1=вода</text>
+  <line x1="275" y1="282" x2="275" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="275" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="272.5" y1="327.5" x2="277.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="284" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI2</text>
+  <line x1="275" y1="330" x2="275" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="440" cy="145" r="4" fill="#334155"/>
+  <line x1="440" y1="145" x2="440" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="366" y="190" width="148" height="92" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="440" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">SL3 (NO)</text>
+  <line x1="422" y1="232" x2="434" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="446" y1="232" x2="458" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="434" y1="232" x2="446" y2="220" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="440" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Верхний ур. промбака</text>
+  <text x="440" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">1=бак полон</text>
+  <line x1="440" y1="282" x2="440" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="440" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="437.5" y1="327.5" x2="442.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="449" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI3</text>
+  <line x1="440" y1="330" x2="440" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="605" cy="145" r="4" fill="#334155"/>
+  <line x1="605" y1="145" x2="605" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="531" y="190" width="148" height="92" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="605" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">SL4 (NO)</text>
+  <line x1="587" y1="232" x2="599" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="611" y1="232" x2="623" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="599" y1="232" x2="611" y2="220" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="605" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Верхний ур. пермеата</text>
+  <text x="605" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">1=бак полон</text>
+  <line x1="605" y1="282" x2="605" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="605" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="602.5" y1="327.5" x2="607.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="614" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI4</text>
+  <line x1="605" y1="330" x2="605" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="770" cy="145" r="4" fill="#334155"/>
+  <line x1="770" y1="145" x2="770" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="696" y="190" width="148" height="92" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="770" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">SB_ESTOP (NC)</text>
+  <line x1="752" y1="232" x2="764" y2="232" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="776" y1="232" x2="788" y2="232" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="764" y1="232" x2="777" y2="224" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="776" y1="222" x2="776" y2="232" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="770" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">ГРИБОК АВАР. СТОП</text>
+  <text x="770" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">0=АВАРИЯ, 1=норма</text>
+  <line x1="770" y1="282" x2="770" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="770" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="767.5" y1="327.5" x2="772.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="779" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI5</text>
+  <line x1="770" y1="330" x2="770" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="935" cy="145" r="4" fill="#334155"/>
+  <line x1="935" y1="145" x2="935" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="861" y="190" width="148" height="92" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="935" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">KM1 / УПП1 (NO)</text>
+  <line x1="917" y1="232" x2="929" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="941" y1="232" x2="953" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="929" y1="232" x2="941" y2="220" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="935" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Подтв. насоса подачи</text>
+  <text x="935" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">1=включён</text>
+  <line x1="935" y1="282" x2="935" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="935" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="932.5" y1="327.5" x2="937.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="944" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI6</text>
+  <line x1="935" y1="330" x2="935" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="1100" cy="145" r="4" fill="#334155"/>
+  <line x1="1100" y1="145" x2="1100" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1026" y="190" width="148" height="92" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="1100" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">KM2 / УПП2 (NO)</text>
+  <line x1="1082" y1="232" x2="1094" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="1106" y1="232" x2="1118" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="1094" y1="232" x2="1106" y2="220" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="1100" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Подтв. насоса 1 ст.</text>
+  <text x="1100" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">1=включён</text>
+  <line x1="1100" y1="282" x2="1100" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="1100" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="1097.5" y1="327.5" x2="1102.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1109" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI7</text>
+  <line x1="1100" y1="330" x2="1100" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="1265" cy="145" r="4" fill="#334155"/>
+  <line x1="1265" y1="145" x2="1265" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1191" y="190" width="148" height="92" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="1265" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">KM3 / УПП3 (NO)</text>
+  <line x1="1247" y1="232" x2="1259" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="1271" y1="232" x2="1283" y2="232" stroke="#16a34a" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="1259" y1="232" x2="1271" y2="220" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="1265" y="253" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">Подтв. насоса 2 ст.</text>
+  <text x="1265" y="271" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#475569" text-anchor="middle">1=включён</text>
+  <line x1="1265" y1="282" x2="1265" y2="325" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="1265" cy="325" r="4.5" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+  <line x1="1262.5" y1="327.5" x2="1267.5" y2="322.5" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1274" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="start">XT4:DI8</text>
+  <line x1="1265" y1="330" x2="1265" y2="395" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="1430" cy="120" r="4.5" fill="#dc2626"/>
+  <line x1="1430" y1="120" x2="1430" y2="395" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="1422" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#dc2626" text-anchor="end">+24V → COM</text>
+  <circle cx="1505" cy="145" r="4.5" fill="#334155"/>
+  <line x1="1505" y1="145" x2="1505" y2="395" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="1513" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">0V24</text>
+  <rect x="50" y="395" width="1500" height="255" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <rect x="70" y="468" width="1460" height="110" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="110" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="107.5" y1="414.5" x2="112.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="110" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI1 (GPIO4)</text>
+  <circle cx="275" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="272.5" y1="414.5" x2="277.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="275" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI2 (GPIO5)</text>
+  <circle cx="440" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="437.5" y1="414.5" x2="442.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="440" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI3 (GPIO6)</text>
+  <circle cx="605" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="602.5" y1="414.5" x2="607.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="605" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI4 (GPIO7)</text>
+  <circle cx="770" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="767.5" y1="414.5" x2="772.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="770" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI5 (GPIO8)</text>
+  <circle cx="935" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="932.5" y1="414.5" x2="937.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="935" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI6 (GPIO9)</text>
+  <circle cx="1100" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="1097.5" y1="414.5" x2="1102.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1100" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI7 (GPIO10)</text>
+  <circle cx="1265" cy="412" r="4.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="1262.5" y1="414.5" x2="1267.5" y2="409.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1265" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="middle">DI8 (GPIO11)</text>
+  <circle cx="1430" cy="412" r="4.5" fill="#f8fafc" stroke="#fca5a5" stroke-width="1.6"/>
+  <line x1="1427.5" y1="414.5" x2="1432.5" y2="409.5" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1430" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fca5a5" text-anchor="middle">COM (+24V)</text>
+  <circle cx="1505" cy="412" r="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <line x1="1502.5" y1="414.5" x2="1507.5" y2="409.5" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1505" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#cbd5e1" text-anchor="middle">DGND</text>
+  <text x="800" y="502" font-family="Inter, -apple-system, Arial, sans-serif" font-size="18" font-weight="700" fill="#38bdf8" text-anchor="middle">A1: WAVESHARE ESP32-S3-POE-ETH-8DI-8RO (SKU 30838)</text>
+  <text x="800" y="526" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#e2e8f0" text-anchor="middle">Питание клемм 7~36V: +24V (FU1 1A) / 0V24  •  Порт RJ45 Ethernet W5500 (SPI GPIO12..16, RST GPIO39) — БЕЗ PoE</text>
+  <text x="800" y="548" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="normal" fill="#94a3b8" text-anchor="middle">RS-485 Master (GPIO17/18, джампер 120R ВКЛ)  •  I2C (GPIO42/41): TCA9554PWR (0x20 → EXIO1..8) + RTC PCF85063 (0x51)  •  RGB GPIO38  •  Buzzer GPIO46</text>
+  <text x="800" y="568" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#fbbf24" text-anchor="middle">Примечание по физической колодке корпуса (слева направо): [RS485 PE/B-/A+] [7~36V -/+] [DI8..DI1 | DGND | COM | BOOT] [USB] [RJ45] [ANT]</text>
+  <line x1="70" y1="705" x2="1020" y2="705" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="75" y="697" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="start">Фаза цепей управления катушками УПП/контакторов L_CTRL (через автомат/предохранитель 2А)</text>
+  <line x1="70" y1="1030" x2="1020" y2="1030" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="75" y="1048" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1d4ed8" text-anchor="start">Нейтраль цепей управления N_CTRL (с RC-цепочками искрогашения на катушках A1–A2 контакторов KM1–KM4)</text>
+  <circle cx="127" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="124.5" y1="634.5" x2="129.5" y2="629.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="127" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">COM</text>
+  <circle cx="183" cy="632" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="180.5" y1="634.5" x2="185.5" y2="629.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="183" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">NO</text>
+  <text x="155" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f8fafc" text-anchor="middle">CH1 (RO1) (EXIO1)</text>
+  <line x1="127" y1="637" x2="127" y2="705" stroke="#b91c1c" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="127" cy="705" r="4" fill="#b91c1c"/>
+  <line x1="183" y1="637" x2="183" y2="755" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="183" cy="755" r="4.5" fill="#f8fafc" stroke="#ea580c" stroke-width="1.6"/>
+  <line x1="180.5" y1="757.5" x2="185.5" y2="752.5" stroke="#ea580c" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="192" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#ea580c" text-anchor="start">XT5</text>
+  <line x1="183" y1="760" x2="183" y2="800" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="183" y1="965" x2="183" y2="1030" stroke="#1d4ed8" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="183" cy="1030" r="4" fill="#1d4ed8"/>
+  <rect x="43" y="800" width="224" height="165" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="155" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#2563eb" text-anchor="middle">CH1 (RO1)</text>
+  <text x="155" y="850" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">УПП1 / Контактор KM1</text>
+  <text x="155" y="874" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">Насос подачи / химмойки</text>
+  <text x="155" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">Grundfos CR 3-4 (единств. в CIP)</text>
+  <rect x="55" y="914" width="200" height="36" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.0"/>
+  <text x="155" y="936" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155" text-anchor="middle">RC-снаббер параллельно катушке</text>
+  <circle cx="377" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="374.5" y1="634.5" x2="379.5" y2="629.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="377" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">COM</text>
+  <circle cx="433" cy="632" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="430.5" y1="634.5" x2="435.5" y2="629.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="433" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">NO</text>
+  <text x="405" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f8fafc" text-anchor="middle">CH2 (RO2) (EXIO2)</text>
+  <line x1="377" y1="637" x2="377" y2="705" stroke="#b91c1c" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="377" cy="705" r="4" fill="#b91c1c"/>
+  <line x1="433" y1="637" x2="433" y2="755" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="433" cy="755" r="4.5" fill="#f8fafc" stroke="#ea580c" stroke-width="1.6"/>
+  <line x1="430.5" y1="757.5" x2="435.5" y2="752.5" stroke="#ea580c" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="442" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#ea580c" text-anchor="start">XT5</text>
+  <line x1="433" y1="760" x2="433" y2="800" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="433" y1="965" x2="433" y2="1030" stroke="#1d4ed8" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="433" cy="1030" r="4" fill="#1d4ed8"/>
+  <rect x="293" y="800" width="224" height="165" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="405" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#2563eb" text-anchor="middle">CH2 (RO2)</text>
+  <text x="405" y="850" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">УПП2 / Контактор KM2</text>
+  <text x="405" y="874" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">Насос 1-й ступени ВД</text>
+  <text x="405" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">Grundfos BMG 4-15 (30 бар)</text>
+  <rect x="305" y="914" width="200" height="36" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.0"/>
+  <text x="405" y="936" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155" text-anchor="middle">RC-снаббер параллельно катушке</text>
+  <circle cx="627" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="624.5" y1="634.5" x2="629.5" y2="629.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="627" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">COM</text>
+  <circle cx="683" cy="632" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="680.5" y1="634.5" x2="685.5" y2="629.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="683" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">NO</text>
+  <text x="655" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f8fafc" text-anchor="middle">CH3 (RO3) (EXIO3)</text>
+  <line x1="627" y1="637" x2="627" y2="705" stroke="#b91c1c" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="627" cy="705" r="4" fill="#b91c1c"/>
+  <line x1="683" y1="637" x2="683" y2="755" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="683" cy="755" r="4.5" fill="#f8fafc" stroke="#ea580c" stroke-width="1.6"/>
+  <line x1="680.5" y1="757.5" x2="685.5" y2="752.5" stroke="#ea580c" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="692" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#ea580c" text-anchor="start">XT5</text>
+  <line x1="683" y1="760" x2="683" y2="800" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="683" y1="965" x2="683" y2="1030" stroke="#1d4ed8" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="683" cy="1030" r="4" fill="#1d4ed8"/>
+  <rect x="543" y="800" width="224" height="165" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="655" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#2563eb" text-anchor="middle">CH3 (RO3)</text>
+  <text x="655" y="850" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">УПП3 / Контактор KM3</text>
+  <text x="655" y="874" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">Насос 2-й ступени ВД</text>
+  <text x="655" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">Grundfos CRN 5-12 (2.2 кВт)</text>
+  <rect x="555" y="914" width="200" height="36" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.0"/>
+  <text x="655" y="936" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155" text-anchor="middle">RC-снаббер параллельно катушке</text>
+  <circle cx="877" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="874.5" y1="634.5" x2="879.5" y2="629.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="877" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">COM</text>
+  <circle cx="933" cy="632" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="930.5" y1="634.5" x2="935.5" y2="629.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="933" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">NO</text>
+  <text x="905" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f8fafc" text-anchor="middle">CH4 (RO4) (EXIO4)</text>
+  <line x1="877" y1="637" x2="877" y2="705" stroke="#b91c1c" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="877" cy="705" r="4" fill="#b91c1c"/>
+  <line x1="933" y1="637" x2="933" y2="755" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="933" cy="755" r="4.5" fill="#f8fafc" stroke="#ea580c" stroke-width="1.6"/>
+  <line x1="930.5" y1="757.5" x2="935.5" y2="752.5" stroke="#ea580c" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="942" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#ea580c" text-anchor="start">XT5</text>
+  <line x1="933" y1="760" x2="933" y2="800" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="933" y1="965" x2="933" y2="1030" stroke="#1d4ed8" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="933" cy="1030" r="4" fill="#1d4ed8"/>
+  <rect x="793" y="800" width="224" height="165" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="905" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#ea580c" text-anchor="middle">CH4 (RO4)</text>
+  <text x="905" y="850" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">Контактор KM4 + Термостат</text>
+  <text x="905" y="874" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">ТЭН нагрева химпромывки</text>
+  <text x="905" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">До 35–40°C (защита &lt; 45°C)</text>
+  <rect x="805" y="914" width="200" height="36" rx="4" fill="#ffffff" stroke="#ea580c" stroke-width="1.0"/>
+  <text x="905" y="936" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155" text-anchor="middle">Через аварийный термостат ТЭНа!</text>
+  <circle cx="1127" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="1124.5" y1="634.5" x2="1129.5" y2="629.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1127" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">COM</text>
+  <circle cx="1183" cy="632" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="1180.5" y1="634.5" x2="1185.5" y2="629.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1183" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">NO</text>
+  <text x="1155" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f8fafc" text-anchor="middle">CH5 (RO5) (EXIO5)</text>
+  <line x1="1127" y1="637" x2="1127" y2="800" stroke="#059669" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="1183" y1="637" x2="1183" y2="800" stroke="#059669" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="1127" cy="755" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="1124.5" y1="757.5" x2="1129.5" y2="752.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1118" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="end">XT5:9</text>
+  <circle cx="1183" cy="755" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="1180.5" y1="757.5" x2="1185.5" y2="752.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1192" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="start">XT5:10</text>
+  <rect x="1043" y="800" width="224" height="165" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="1155" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">CH5 (RO5)</text>
+  <text x="1155" y="850" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">Вход REMOTE / INHIBIT</text>
+  <text x="1155" y="874" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">Насос-дозатор реагента</text>
+  <text x="1155" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">AUTO / 1-я ст. мойки / MANUAL</text>
+  <rect x="1055" y="914" width="200" height="36" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.0"/>
+  <text x="1155" y="936" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155" text-anchor="middle">Сухой контакт (не подавать ~230В!)</text>
+  <circle cx="1387" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="1384.5" y1="634.5" x2="1389.5" y2="629.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1387" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">COM</text>
+  <circle cx="1443" cy="632" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="1440.5" y1="634.5" x2="1445.5" y2="629.5" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1443" y="623" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">NO</text>
+  <text x="1415" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f8fafc" text-anchor="middle">CH6..CH8 (EXIO6..8)</text>
+  <rect x="1303" y="800" width="224" height="165" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+  <text x="1415" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#64748b" text-anchor="middle">CH6..CH8</text>
+  <text x="1415" y="850" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">РЕЗЕРВ (RO6, RO7, RO8)</text>
+  <text x="1415" y="874" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">Свободные перекидные реле</text>
+  <text x="1415" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">NO / COM / NC (≤10А 250ВАС)</text>
+  <rect x="1315" y="914" width="200" height="36" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.0"/>
+  <text x="1415" y="936" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155" text-anchor="middle">Выведены на клеммник резерва</text>
+</svg>

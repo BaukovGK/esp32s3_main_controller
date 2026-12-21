@@ -117,13 +117,13 @@ static esp_err_t silence_post_handler(httpd_req_t *req)
 
 static esp_err_t manual_do_post_handler(httpd_req_t *req)
 {
-    if (!web_auth_check(req)) return ESP_OK;
-    if (state_machine_get_state() != SM_MANUAL) {
-        return send_error(req, 409, "not in MANUAL mode");
-    }
-
     cJSON *root = recv_json(req);
     if (!root) return ESP_OK;
+
+    if (state_machine_get_state() != SM_MANUAL) {
+        cJSON_Delete(root);
+        return send_error(req, 409, "not in MANUAL mode");
+    }
 
     cJSON *j_mask = cJSON_GetObjectItem(root, "mask");
     if (!j_mask || !cJSON_IsNumber(j_mask)) {
@@ -131,10 +131,10 @@ static esp_err_t manual_do_post_handler(httpd_req_t *req)
         return send_error(req, 400, "missing 'mask' number");
     }
 
-    uint8_t mask = (uint8_t)j_mask->valueint;
+    uint8_t mask = (uint8_t)(j_mask->valueint & 0x1F);
     state_machine_manual_set_do(mask);
 
-    ESP_LOGI(TAG, "Manual DO: 0x%02X", mask);
+    ESP_LOGI(TAG, "Manual DO (RO1..RO5): 0x%02X", mask);
     cJSON_Delete(root);
     return send_ok(req);
 }
@@ -232,6 +232,8 @@ static esp_err_t config_washing_post_handler(httpd_req_t *req)
         cfg.supply_time_min = j->valueint;
     if ((j = cJSON_GetObjectItem(root, "drain_time_min")) && cJSON_IsNumber(j))
         cfg.drain_time_min = j->valueint;
+    if ((j = cJSON_GetObjectItem(root, "doser_time_s")) && cJSON_IsNumber(j))
+        cfg.doser_time_s = j->valueint;
 
     config_manager_set_washing(&cfg);
     mqtt_app_request_config_publish();
@@ -258,6 +260,33 @@ static esp_err_t config_timeouts_post_handler(httpd_req_t *req)
         cfg.step_timeout_s = j->valueint;
 
     config_manager_set_timeouts(&cfg);
+    mqtt_app_request_config_publish();
+
+    cJSON_Delete(root);
+    return send_ok(req);
+}
+
+/* ===== POST /api/v1/config/kws ===== */
+
+static esp_err_t config_kws_post_handler(httpd_req_t *req)
+{
+    cJSON *root = recv_json(req);
+    if (!root) return ESP_OK;
+
+    config_kws_t cfg;
+    config_manager_get_kws(&cfg);
+
+    cJSON *j;
+    if ((j = cJSON_GetObjectItem(root, "voltage_min_V")) && cJSON_IsNumber(j))
+        cfg.voltage_min_V = (float)j->valuedouble;
+    if ((j = cJSON_GetObjectItem(root, "voltage_max_V")) && cJSON_IsNumber(j))
+        cfg.voltage_max_V = (float)j->valuedouble;
+    if ((j = cJSON_GetObjectItem(root, "max_imbalance_V")) && cJSON_IsNumber(j))
+        cfg.max_imbalance_V = (float)j->valuedouble;
+    if ((j = cJSON_GetObjectItem(root, "temp_max_C")) && cJSON_IsNumber(j))
+        cfg.temp_max_C = (float)j->valuedouble;
+
+    config_manager_set_kws(&cfg);
     mqtt_app_request_config_publish();
 
     cJSON_Delete(root);
@@ -352,6 +381,7 @@ void web_api_register_commands(httpd_handle_t server)
         {"/api/v1/config/doser",     HTTP_POST, config_doser_post_handler, NULL},
         {"/api/v1/config/washing",   HTTP_POST, config_washing_post_handler, NULL},
         {"/api/v1/config/timeouts",  HTTP_POST, config_timeouts_post_handler, NULL},
+        {"/api/v1/config/kws",       HTTP_POST, config_kws_post_handler, NULL},
         {"/api/v1/config/mqtt",      HTTP_POST, config_mqtt_post_handler, NULL},
     };
 

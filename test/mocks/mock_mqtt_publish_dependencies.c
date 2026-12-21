@@ -4,6 +4,7 @@
 #include "telemetry.h"
 #include "alarm_manager.h"
 #include "diagnostics.h"
+#include "ota_manager.h"
 #include <string.h>
 
 sm_status_t state_machine_get_status(void)
@@ -78,4 +79,19 @@ const char *alarm_code_str(alarm_code_t code)
 void diagnostics_collect(diagnostics_data_t *out)
 {
     memset(out, 0, sizeof(*out));
+}
+
+void ota_manager_get_status(ota_status_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    strncpy(out->running_version, "1.0.0", sizeof(out->running_version) - 1);
+    strncpy(out->running_partition, "ota_0", sizeof(out->running_partition) - 1);
+    strncpy(out->next_partition, "ota_1", sizeof(out->next_partition) - 1);
+    out->allowed = true;
+}
+
+const char *ota_state_str(ota_state_t st)
+{
+    (void)st;
+    return "idle";
 }

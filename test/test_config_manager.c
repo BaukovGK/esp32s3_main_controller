@@ -34,8 +34,14 @@ void test_config_defaults_on_empty_nvs(void)
     TEST_ASSERT_EQUAL_INT32(30, cfg->washing.heat_timeout_min);
     TEST_ASSERT_EQUAL_INT32(20, cfg->washing.supply_time_min);
     TEST_ASSERT_EQUAL_INT32(5, cfg->washing.drain_time_min);
+    TEST_ASSERT_EQUAL_INT32(60, cfg->washing.doser_time_s);
     TEST_ASSERT_EQUAL_INT32(3000, cfg->timeouts.pump_confirm_ms);
     TEST_ASSERT_EQUAL_INT32(15000, cfg->timeouts.pump_ramp_ms);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 190.0f, cfg->kws.voltage_min_V);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 255.0f, cfg->kws.voltage_max_V);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 30.0f,  cfg->kws.max_imbalance_V);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 80.0f,  cfg->kws.temp_max_C);
+    TEST_ASSERT_EQUAL_STRING("mqtt://192.168.88.10:1883", cfg->mqtt.broker_uri);
 }
 
 /* 2. Значения из NVS загружаются корректно */
@@ -113,6 +119,8 @@ void test_config_revision_tracks_process_sections(void)
     config_manager_set_washing(&(config_washing_t){0});
     TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
     config_manager_set_timeouts(&(config_timeouts_t){0});
+    TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
+    config_manager_set_kws(&(config_kws_t){0});
     TEST_ASSERT_EQUAL_UINT32(++revision, config_manager_get_revision());
 }
 

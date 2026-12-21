@@ -28,6 +28,7 @@ info:
       | ro_plant/status/doser          |  0  |   0    |
       | ro_plant/status/interlocks     |  0  |   0    |
       | ro_plant/status/diagnostics    |  0  |   0    |
+      | ro_plant/status/ota            |  1  |   1    |
       | ro_plant/status/config/*       |  1  |   1    |
       | ro_plant/alarms                |  1  |   0    |
       | ro_plant/availability (LWT)    |  1  |   1    |
@@ -56,12 +57,34 @@ servers:
       `ro_plant/settings/...` при включённой подписке).
     variables:
       broker_host:
-        default: '192.168.1.100'
+        default: '192.168.88.10'
       broker_port:
         default: '1883'
 
 channels:
   # ===== STATUS =====
+  ro_plant/status/ota:
+    description: |
+      Состояние подсистемы сетевого обновления прошивки (OTA), активного слота
+      Flash и прогресса загрузки. Публикуется с QoS=1, retain=1 при подключении,
+      по запросу `sync` и при изменении прогресса/состояния OTA.
+    publish:
+      operationId: publishOtaStatus
+      summary: Статус и прогресс OTA контроллера
+      message:
+        $ref: '#/components/messages/OtaStatusMessage'
+
+  ro_plant/command/ota:
+    description: |
+      Команда запуска фонового OTA-обновления по HTTP/HTTPS URL (`{"url":"http://..."}`)
+      либо отката на предыдущий слот (`{"action":"rollback"}`). Выполняется только
+      когда контроллер находится в состоянии `IDLE` (при активных агрегатах отклоняется).
+    subscribe:
+      operationId: receiveOtaCommand
+      summary: Команда OTA обновления / отката прошивки
+      message:
+        $ref: '#/components/messages/CommandOtaMessage'
+
   ro_plant/status/state:
     description: |
       Состояние state machine. Публикуется при каждом цикле публикации
@@ -114,40 +137,31 @@ channels:
 
   ro_plant/status/conductivity/{channel}:
     description: |
-      Кондуктометр. 4 канала с 2026-05-09 (s4 = концентрат добавлен).
+      Кондуктометры СЛ21-201-100Т (Slave 10, 2 датчика) и СЛ21-101-100Т (Slave 11, 1 датчик).
+      Всего 3 датчика ДЭТ9-100Т:
 
-        * s1 — питающая вода (feed)
-        * s2 — пермеат стадии 1 (perm1)
-        * s3 — пермеат стадии 2 (perm2)
-        * s4 — концентрат
+        * s1 — питающая исходная вода (feed, СЛ21-201 ch.1)
+        * s2 — пермеат стадии 1 (perm1, СЛ21-201 ch.2)
+        * s3 — товарный пермеат стадии 2 (perm2, СЛ21-101 ch.1)
     parameters:
       channel:
         schema:
           type: string
-          enum: [s1, s2, s3, s4]
+          enum: [s1, s2, s3]
     publish:
       operationId: publishConductivity
       message:
         $ref: '#/components/messages/ConductivityMessage'
 
-  ro_plant/status/power/{pump}:
+  ro_plant/status/power/mains:
     description: |
-      Электропотребление насоса (ваттметр KWS-306L, добавлен 2026-05-09).
-
-        * lp — насос низкого давления (LP)
-        * hp — насос высокого давления (HP)
-
-      Все числовые поля могут быть `null`, если устройство offline или
-      не было первого опроса (`valid=false`).
-    parameters:
-      pump:
-        schema:
-          type: string
-          enum: [lp, hp]
+      Вводной трёхфазный счётчик электроэнергии KWS-306L (Slave 20, L1/L2/L3).
+      Измеряет входные показатели трёхфазной сети и накопленное энергопотребление
+      установки (кВт·ч). Числовые поля равны `null`, если счётчик offline.
     publish:
-      operationId: publishPower
+      operationId: publishMainsPower
       message:
-        $ref: '#/components/messages/PowerMessage'
+        $ref: '#/components/messages/PowerMainsMessage'
 
   ro_plant/status/telemetry:
     description: |
@@ -194,7 +208,7 @@ channels:
       section:
         schema:
           type: string
-          enum: [pressure, doser, washing, timeouts]
+          enum: [pressure, doser, washing, timeouts, kws]
     publish:
       operationId: publishConfigSnapshot
       message:
@@ -203,6 +217,7 @@ channels:
           - $ref: '#/components/messages/SettingsDoserMessage'
           - $ref: '#/components/messages/SettingsWashingMessage'
           - $ref: '#/components/messages/SettingsTimeoutsMessage'
+          - $ref: '#/components/messages/SettingsKwsMessage'
 
   ro_plant/alarms:
     description: |
@@ -233,9 +248,9 @@ channels:
     parameters:
       object_id:
         description: |
-          Уникальный ID сущности. Список значений (на 2026-05-09):
-          `ro_plant_state`, `ro_plant_faults`, `ro_plant_p1`..`p4`,
-          `ro_plant_temp`, `ro_plant_q1`..`q4`, `ro_plant_s1`..`s4`,
+          Уникальный ID сущности: `ro_plant_state`, `ro_plant_faults`,
+          `ro_plant_p1`..`p4`, `ro_plant_temp`, `ro_plant_q1`..`q4`,
+          `ro_plant_s1`..`s3`, `ro_plant_mains_ua/ub/uc/ia/ib/ic/power/energy/freq/temp`,
           `ro_plant_filter_dp`, `ro_plant_recovery`, `ro_plant_sel1/2`,
           `ro_plant_heap`, `ro_plant_uptime_diag`.
         schema:
@@ -317,13 +332,12 @@ channels:
     description: |
       Обновление подсекции конфигурации в рантайме. Контроллер подписан
       на wildcard `ro_plant/settings/#`. Payload — JSON; обрабатываемые
-      секции: `pressure`, `doser`, `washing`, `timeouts`. Неизвестные
-      секции игнорируются.
+      секции: `pressure`, `doser`, `washing`, `timeouts`, `kws`.
     parameters:
       section:
         schema:
           type: string
-          enum: [pressure, doser, washing, timeouts]
+          enum: [pressure, doser, washing, timeouts, kws]
     subscribe:
       operationId: receiveSettingsUpdate
       message:
@@ -332,6 +346,7 @@ channels:
           - $ref: '#/components/messages/SettingsDoserMessage'
           - $ref: '#/components/messages/SettingsWashingMessage'
           - $ref: '#/components/messages/SettingsTimeoutsMessage'
+          - $ref: '#/components/messages/SettingsKwsMessage'
 
 components:
   messages:
@@ -453,41 +468,33 @@ components:
           ok:
             type: boolean
 
-    PowerMessage:
-      name: PowerMessage
-      title: KWS-306L power-meter snapshot
+    PowerMainsMessage:
+      name: PowerMainsMessage
+      title: KWS-306L 3-phase mains power-meter snapshot
       payload:
         type: object
-        required: [voltage, current, power, energy, temperature, online]
+        required: [ua, ub, uc, ia, ib, ic, pa, pb, pc, p_total, energy_total, ea, eb, ec, pf, freq, temp, alarm_flags, relay, online]
         properties:
-          voltage:
-            type: number
-            format: float
-            nullable: true
-            description: Напряжение, В
-          current:
-            type: number
-            format: float
-            nullable: true
-            description: Ток, А
-          power:
-            type: number
-            format: float
-            nullable: true
-            description: Активная мощность, Вт
-          energy:
-            type: number
-            format: float
-            nullable: true
-            description: Накопленная энергия, кВт·ч
-          temperature:
-            type: number
-            format: float
-            nullable: true
-            description: Температура счётчика, °C
-          online:
-            type: boolean
-            description: Modbus-устройство онлайн
+          ua: { type: number, format: float, nullable: true, description: 'Напряжение L1, В' }
+          ub: { type: number, format: float, nullable: true, description: 'Напряжение L2, В' }
+          uc: { type: number, format: float, nullable: true, description: 'Напряжение L3, В' }
+          ia: { type: number, format: float, nullable: true, description: 'Ток L1, А' }
+          ib: { type: number, format: float, nullable: true, description: 'Ток L2, А' }
+          ic: { type: number, format: float, nullable: true, description: 'Ток L3, А' }
+          pa: { type: number, format: float, nullable: true, description: 'Активная мощность L1, Вт' }
+          pb: { type: number, format: float, nullable: true, description: 'Активная мощность L2, Вт' }
+          pc: { type: number, format: float, nullable: true, description: 'Активная мощность L3, Вт' }
+          p_total: { type: number, format: float, nullable: true, description: 'Суммарная активная мощность установки, Вт' }
+          energy_total: { type: number, format: float, nullable: true, description: 'Суммарная энергия установки, кВт·ч' }
+          ea: { type: number, format: float, nullable: true, description: 'Энергия фазы L1, кВт·ч' }
+          eb: { type: number, format: float, nullable: true, description: 'Энергия фазы L2, кВт·ч' }
+          ec: { type: number, format: float, nullable: true, description: 'Энергия фазы L3, кВт·ч' }
+          pf: { type: number, format: float, nullable: true, description: 'Суммарный cos φ' }
+          freq: { type: number, format: float, nullable: true, description: 'Частота сети, Гц' }
+          temp: { type: number, format: float, nullable: true, description: 'Температура счётчика, °C' }
+          alarm_flags: { type: integer, description: 'Маска аппаратных защит KWS-306L' }
+          relay: { type: boolean, description: 'Состояние встроенного реле KWS-306L' }
+          online: { type: boolean, description: 'Slave 20 отвечает по RS-485' }
 
     TelemetryMessage:
       name: TelemetryMessage
@@ -643,11 +650,9 @@ components:
               - RST_DURING_OP
               - STEP_TIMEOUT
               - LOW_HEAP
-              - PUMP_LP_NO_I
-              - PUMP_HP_NO_I
-              - PUMP_LP_OVT
-              - PUMP_HP_OVT
-              - KWS_V_OOR
+              - MAINS_V_OOR
+              - MAINS_V_IMB
+              - MAINS_OVT
               - KWS_OFFLINE
               - DEV_CHK_FAIL
               - AI_BAD_MODE
@@ -766,10 +771,13 @@ components:
       name: CommandDoserMessage
       payload:
         type: object
-        required: [enabled]
         properties:
           enabled:
             type: boolean
+            description: Разрешение циклического таймера антискаланта в режиме AUTO
+          on:
+            type: boolean
+            description: Прямое включение/отключение реле дозатора RO5 в режиме MANUAL
 
     CommandHeaterMessage:
       name: CommandHeaterMessage
@@ -798,6 +806,44 @@ components:
       payload:
         type: string
         maxLength: 0
+
+    OtaStatusMessage:
+      name: OtaStatusMessage
+      summary: 'Топик: ro_plant/status/ota (QoS 1, retained)'
+      payload:
+        type: object
+        required: [state, progress, version, partition, next_partition, allowed, error]
+        properties:
+          state:
+            type: string
+            enum: [idle, receiving, pulling, verifying, rebooting, error]
+          progress:
+            type: integer
+            minimum: 0
+            maximum: 100
+          bytes_written: { type: integer }
+          total_bytes: { type: integer }
+          version: { type: string }
+          target_version: { type: string }
+          partition: { type: string }
+          next_partition: { type: string }
+          pending_verify: { type: boolean }
+          rollback_available: { type: boolean }
+          allowed: { type: boolean }
+          error: { type: string }
+
+    CommandOtaMessage:
+      name: CommandOtaMessage
+      summary: 'Топик: ro_plant/command/ota (QoS 1)'
+      payload:
+        type: object
+        properties:
+          url:
+            type: string
+            example: 'http://192.168.88.10:8088/basic.bin'
+          action:
+            type: string
+            enum: [rollback, confirm]
 
     SettingsPressureMessage:
       name: SettingsPressureMessage
@@ -832,6 +878,22 @@ components:
           heat_timeout_min: { type: integer }
           supply_time_min: { type: integer }
           drain_time_min: { type: integer }
+          doser_time_s:
+            type: integer
+            minimum: 0
+            maximum: 3600
+            description: Длительность подачи реагента дозатором RO5 на 1-й стадии химмойки, с
+
+    SettingsKwsMessage:
+      name: SettingsKwsMessage
+      summary: 'Подтопик: ro_plant/settings/kws'
+      payload:
+        type: object
+        properties:
+          v_min: { type: number, format: float }
+          v_max: { type: number, format: float }
+          v_imbalance_max: { type: number, format: float }
+          max_temp_C: { type: number, format: float }
 
     SettingsTimeoutsMessage:
       name: SettingsTimeoutsMessage

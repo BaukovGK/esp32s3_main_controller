@@ -1,0 +1,98 @@
+# =============================================================================
+# Стек сбора и хранения телеметрии установки обратного осмоса (RO_system)
+# Целевая платформа: Orange Pi 5 (RK3588S, ARM64 / aarch64), NVMe SSD
+# Состав: Eclipse Mosquitto 2 + InfluxDB 2.7 + Telegraf 1.32
+# =============================================================================
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: ro_mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - /srv/ro_system/mosquitto/data:/mosquitto/data
+      - /srv/ro_system/mosquitto/log:/mosquitto/log
+    environment:
+      MQTT_HC_USER: ${MQTT_TELEGRAF_USER:-}
+      MQTT_HC_PASS: ${MQTT_TELEGRAF_PASSWORD:-}
+    healthcheck:
+      test: ["CMD-SHELL", "if [ -n \"$$MQTT_HC_USER\" ]; then mosquitto_sub -h 127.0.0.1 -p 1883 -u \"$$MQTT_HC_USER\" -P \"$$MQTT_HC_PASS\" -t '$$SYS/broker/uptime' -C 1 -W 3 >/dev/null 2>&1; else mosquitto_sub -h 127.0.0.1 -p 1883 -t '$$SYS/broker/uptime' -C 1 -W 3 >/dev/null 2>&1; fi"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: ro_influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_ADMIN_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_ADMIN_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET_RAW}
+      DOCKER_INFLUXDB_INIT_RETENTION: ${INFLUXDB_RETENTION_RAW:-90d}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    volumes:
+      - /srv/ro_system/influxdb/data:/var/lib/influxdb2
+      - /srv/ro_system/influxdb/config:/etc/influxdb2
+      - /srv/ro_system/backups:/backups
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  telegraf:
+    image: telegraf:1.32
+    container_name: ro_telegraf
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_started
+      influxdb:
+        condition: service_healthy
+    environment:
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+      MQTT_TELEGRAF_USER: ${MQTT_TELEGRAF_USER:-}
+      MQTT_TELEGRAF_PASSWORD: ${MQTT_TELEGRAF_PASSWORD:-}
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET_RAW: ${INFLUXDB_BUCKET_RAW}
+      INFLUXDB_TELEGRAF_TOKEN: ${INFLUXDB_TELEGRAF_TOKEN}
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  ota_files:
+    image: nginx:1.27-alpine
+    container_name: ro_ota_files
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    volumes:
+      - /srv/ro_system/ota:/usr/share/nginx/html:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

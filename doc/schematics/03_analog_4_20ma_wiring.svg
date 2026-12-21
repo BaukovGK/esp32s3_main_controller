@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <rect width="1600" height="1000" fill="#ffffff"/>
+  <rect x="12" y="12" width="1576" height="976" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+  <rect x="24" y="24" width="1552" height="64" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 3. СХЕМА ТОКОВЫХ ПЕТЕЛЬ 4–20 мА И МОДУЛЯ WAVESHARE ANALOG INPUT 8CH</text>
+  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#cbd5e1" text-anchor="start">Двухпроводные преобразователи давления P1–P4 и температуры T • Питание петель =24 В DC (FU4) • Внутренние джамперы тока ЗАМКНУТЫ</text>
+  <rect x="1370" y="38" width="190" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 3 / 4</text>
+  <line x1="70" y1="130" x2="920" y2="130" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <text x="75" y="120" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#dc2626" text-anchor="start">Шина +24V_AI (от БП1 DRA-60-24 через предохранитель FU4 0.5A → клеммник XT6)</text>
+  <line x1="70" y1="900" x2="1520" y2="900" stroke="#334155" stroke-width="3.0" stroke-linecap="round"/>
+  <text x="75" y="924" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#334155" text-anchor="start">Шина 0V24 / GND (общий минус БП1 DRA-60-24 — ОБЯЗАТЕЛЬНО объединить с GND модуля Waveshare AI 8CH и AI1-..AI8-)</text>
+  <line x1="70" y1="948" x2="920" y2="948" stroke="#15803d" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="7,4"/>
+  <text x="75" y="968" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#15803d" text-anchor="start">Шина PE шкафа: экраны кабелей КИПэВ 1×2×0.5 заземлять ТОЛЬКО В ОДНОЙ ТОЧКЕ (на клеммнике шкафа XT6:PE, у датчика экран изолировать!)</text>
+  <rect x="960" y="130" width="580" height="740" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  <rect x="960" y="130" width="580" height="46" rx="10" fill="#065f46" stroke="#065f46" stroke-width="1"/>
+  <text x="1250" y="159" font-family="Inter, -apple-system, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ffffff" text-anchor="middle">A2: WAVESHARE MODBUS RTU ANALOG INPUT 8CH (SLAVE 1)</text>
+  <rect x="1150" y="195" width="365" height="190" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="1166" y="220" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#064e3b" text-anchor="start">НАСТРОЙКИ МОДУЛЯ A2:</text>
+  <text x="1166" y="244" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">• Slave ID: 1 (рег. 0x4000 = 0x0001)</text>
+  <text x="1166" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">• UART: 9600 8N1 (рег. 0x2000 = 0x0001)</text>
+  <text x="1166" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#065f46" text-anchor="start">• Режим рег. 0x1000..1007 = 0x0003 (4–20mA)</text>
+  <text x="1166" y="312" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start">• Чтение: FC 0x04, рег. 0x0000..0x0007 (мкА)</text>
+  <text x="1166" y="336" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#991b1b" text-anchor="start">• Обрыв петли: &lt; 3500 мкА (&lt; 3.5 мА)</text>
+  <text x="1166" y="356" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#991b1b" text-anchor="start">• КЗ линии: &gt; 20500 мкА (&gt; 20.5 мА)</text>
+  <text x="1166" y="376" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065f46" text-anchor="start">• Внутренние джамперы AI1..AI5: ЗАМКНУТЫ!</text>
+  <rect x="1150" y="410" width="365" height="165" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="1166" y="436" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">ПИТАНИЕ И ИНТЕРФЕЙС RS-485 МОДУЛЯ:</text>
+  <text x="1166" y="462" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#dc2626" text-anchor="start">• Клемма VIN (7~36V) ← +24V от FU3 (0.5A)</text>
+  <text x="1166" y="486" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#334155" text-anchor="start">• Клемма GND ← шина 0V24 шкафа</text>
+  <text x="1166" y="510" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#7c3aed" text-anchor="start">• RS-485 A+ ↔ магистраль RS-485 A+ ПЛК</text>
+  <text x="1166" y="534" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#0d9488" text-anchor="start">• RS-485 B- ↔ магистраль RS-485 B- ПЛК</text>
+  <text x="1166" y="558" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">• Период опроса: 200 мс (при 9600 бод)</text>
+  <rect x="1150" y="600" width="365" height="95" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <text x="1166" y="626" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569" text-anchor="start">КАНАЛЫ РЕЗЕРВА AI6..AI8 (0x0005..0x0007):</text>
+  <text x="1166" y="650" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748b" text-anchor="start">• Не используются (в драйвере игнорируются)</text>
+  <text x="1166" y="672" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748b" text-anchor="start">• Возможна привязка pH / ОВП / уровня 4–20 мА</text>
+  <circle cx="110" cy="130" r="4" fill="#dc2626"/>
+  <polyline points="110,130 110,195 170,195" fill="none" stroke="#dc2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="170" y="157" width="370" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2.0"/>
+  <circle cx="206" cy="199" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.0"/>
+  <text x="206" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">BP1</text>
+  <text x="242" y="181" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">BP1 (P1)  [0 .. 6.0 бар]</text>
+  <text x="242" y="201" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">После насоса подачи (RO1)</text>
+  <text x="242" y="220" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857" text-anchor="start">Уставка p1_max = 5.5 бар</text>
+  <line x1="540" y1="195" x2="975" y2="195" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="680" cy="195" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="677.5" y1="197.5" x2="682.5" y2="192.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="680" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="middle">XT6:AI1+</text>
+  <text x="820" y="187" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">4..20 мА (Iвых)</text>
+  <rect x="610" y="179" width="32" height="32" rx="14" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polyline points="626,211 626,948" fill="none" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="626" cy="948" r="3.5" fill="#15803d"/>
+  <circle cx="975" cy="195" r="4.5" fill="#f8fafc" stroke="#065f46" stroke-width="1.6"/>
+  <line x1="972.5" y1="197.5" x2="977.5" y2="192.5" stroke="#065f46" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="199" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#065f46" text-anchor="start">AI1+ (0x0000)</text>
+  <circle cx="975" cy="223" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <line x1="972.5" y1="225.5" x2="977.5" y2="220.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#334155" text-anchor="start">AI1-</text>
+  <polyline points="970,223 925,223 925,900" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="925" cy="900" r="3.5" fill="#334155"/>
+  <circle cx="110" cy="130" r="4" fill="#dc2626"/>
+  <polyline points="110,130 110,335 170,335" fill="none" stroke="#dc2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="170" y="297" width="370" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2.0"/>
+  <circle cx="206" cy="339" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.0"/>
+  <text x="206" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">BP2</text>
+  <text x="242" y="321" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">BP2 (P2)  [0 .. 6.0 бар]</text>
+  <text x="242" y="341" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">После картриджного фильтра 5 мкм</text>
+  <text x="242" y="360" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857" text-anchor="start">Контроль ΔP = P1 − P2 ≥ 1.0 бар</text>
+  <line x1="540" y1="335" x2="975" y2="335" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="680" cy="335" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="677.5" y1="337.5" x2="682.5" y2="332.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="680" y="326" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="middle">XT6:AI2+</text>
+  <text x="820" y="327" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">4..20 мА (Iвых)</text>
+  <rect x="610" y="319" width="32" height="32" rx="14" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polyline points="626,351 626,948" fill="none" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="626" cy="948" r="3.5" fill="#15803d"/>
+  <circle cx="975" cy="335" r="4.5" fill="#f8fafc" stroke="#065f46" stroke-width="1.6"/>
+  <line x1="972.5" y1="337.5" x2="977.5" y2="332.5" stroke="#065f46" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="339" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#065f46" text-anchor="start">AI2+ (0x0001)</text>
+  <circle cx="975" cy="363" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <line x1="972.5" y1="365.5" x2="977.5" y2="360.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="367" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#334155" text-anchor="start">AI2-</text>
+  <polyline points="970,363 925,363 925,900" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="925" cy="900" r="3.5" fill="#334155"/>
+  <circle cx="110" cy="130" r="4" fill="#dc2626"/>
+  <polyline points="110,130 110,475 170,475" fill="none" stroke="#dc2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="170" y="437" width="370" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2.0"/>
+  <circle cx="206" cy="479" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.0"/>
+  <text x="206" y="484" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">BP3</text>
+  <text x="242" y="461" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">BP3 (P3)  [0 .. 40.0 бар]</text>
+  <text x="242" y="481" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">После насоса 1-й ступени ВД (RO2)</text>
+  <text x="242" y="500" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857" text-anchor="start">Уставка p3_max = 35.0 бар</text>
+  <line x1="540" y1="475" x2="975" y2="475" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="680" cy="475" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="677.5" y1="477.5" x2="682.5" y2="472.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="680" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="middle">XT6:AI3+</text>
+  <text x="820" y="467" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">4..20 мА (Iвых)</text>
+  <rect x="610" y="459" width="32" height="32" rx="14" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polyline points="626,491 626,948" fill="none" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="626" cy="948" r="3.5" fill="#15803d"/>
+  <circle cx="975" cy="475" r="4.5" fill="#f8fafc" stroke="#065f46" stroke-width="1.6"/>
+  <line x1="972.5" y1="477.5" x2="977.5" y2="472.5" stroke="#065f46" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="479" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#065f46" text-anchor="start">AI3+ (0x0002)</text>
+  <circle cx="975" cy="503" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <line x1="972.5" y1="505.5" x2="977.5" y2="500.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="507" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#334155" text-anchor="start">AI3-</text>
+  <polyline points="970,503 925,503 925,900" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="925" cy="900" r="3.5" fill="#334155"/>
+  <circle cx="110" cy="130" r="4" fill="#dc2626"/>
+  <polyline points="110,130 110,615 170,615" fill="none" stroke="#dc2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="170" y="577" width="370" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2.0"/>
+  <circle cx="206" cy="619" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.0"/>
+  <text x="206" y="624" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">BP4</text>
+  <text x="242" y="601" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">BP4 (P4)  [0 .. 10.0 бар]</text>
+  <text x="242" y="621" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">После насоса 2-й ступени (RO3)</text>
+  <text x="242" y="640" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857" text-anchor="start">Уставка p4_max = 8.0 бар</text>
+  <line x1="540" y1="615" x2="975" y2="615" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="680" cy="615" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="677.5" y1="617.5" x2="682.5" y2="612.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="680" y="606" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="middle">XT6:AI4+</text>
+  <text x="820" y="607" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">4..20 мА (Iвых)</text>
+  <rect x="610" y="599" width="32" height="32" rx="14" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polyline points="626,631 626,948" fill="none" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="626" cy="948" r="3.5" fill="#15803d"/>
+  <circle cx="975" cy="615" r="4.5" fill="#f8fafc" stroke="#065f46" stroke-width="1.6"/>
+  <line x1="972.5" y1="617.5" x2="977.5" y2="612.5" stroke="#065f46" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="619" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#065f46" text-anchor="start">AI4+ (0x0003)</text>
+  <circle cx="975" cy="643" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <line x1="972.5" y1="645.5" x2="977.5" y2="640.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="647" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#334155" text-anchor="start">AI4-</text>
+  <polyline points="970,643 925,643 925,900" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="925" cy="900" r="3.5" fill="#334155"/>
+  <circle cx="110" cy="130" r="4" fill="#dc2626"/>
+  <polyline points="110,130 110,755 170,755" fill="none" stroke="#dc2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="170" y="717" width="370" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2.0"/>
+  <circle cx="206" cy="759" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2.0"/>
+  <text x="206" y="764" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">BT1</text>
+  <text x="242" y="741" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">BT1 (T)  [0 .. 100.0 °C]</text>
+  <text x="242" y="761" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">Трубопровод / бак химпромывки</text>
+  <text x="242" y="780" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857" text-anchor="start">Нагрев 35°C, отсечка 40/45°C</text>
+  <line x1="540" y1="755" x2="975" y2="755" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="680" cy="755" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="677.5" y1="757.5" x2="682.5" y2="752.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="680" y="746" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="middle">XT6:AI5+</text>
+  <text x="820" y="747" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">4..20 мА (Iвых)</text>
+  <rect x="610" y="739" width="32" height="32" rx="14" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polyline points="626,771 626,948" fill="none" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="626" cy="948" r="3.5" fill="#15803d"/>
+  <circle cx="975" cy="755" r="4.5" fill="#f8fafc" stroke="#065f46" stroke-width="1.6"/>
+  <line x1="972.5" y1="757.5" x2="977.5" y2="752.5" stroke="#065f46" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="759" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#065f46" text-anchor="start">AI5+ (0x0004)</text>
+  <circle cx="975" cy="783" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <line x1="972.5" y1="785.5" x2="977.5" y2="780.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="787" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#334155" text-anchor="start">AI5-</text>
+  <polyline points="970,783 925,783 925,900" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="925" cy="900" r="3.5" fill="#334155"/>
+  <circle cx="975" cy="845" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <line x1="972.5" y1="847.5" x2="977.5" y2="842.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="984" y="849" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#334155" text-anchor="start">GND (0V)</text>
+  <polyline points="970,845 925,845 925,900" fill="none" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

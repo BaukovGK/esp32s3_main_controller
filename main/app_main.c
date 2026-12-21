@@ -42,8 +42,8 @@
 #include "web_server.h"
 #include "alarm_manager.h"
 #include "diagnostics.h"
+#include "ota_manager.h"
 #include "mqtt_app.h"
-#include "watchdog_task.h"
 
 static const char *TAG = "app_main";
 
@@ -60,9 +60,9 @@ static const char *TAG = "app_main";
 /* Период задачи IO (debounce + E-STOP), мс */
 #define IO_TASK_CYCLE_MS    10
 
-/* Health-check: задержка перед запуском проверки (даём 2-3 цикла опроса
- * шине стабилизироваться, чтобы snapshot'ы драйверов были заполнены). */
-#define HEALTH_CHECK_DELAY_MS  5000
+/* Health-check: задержка перед запуском проверки (на 9600 8N2 даём 2 полных цикла
+ * самым медленным 3000-мс кондуктометрам СЛ21 стабилизироваться). */
+#define HEALTH_CHECK_DELAY_MS  6500
 #define HEALTH_CHECK_STACK     4096
 #define HEALTH_CHECK_PRIO      (tskIDLE_PRIORITY + 1)
 
@@ -114,7 +114,8 @@ static void health_check_task(void *arg)
      * NaN/zero, и КЖС-проверки бесполезны. */
     vTaskDelay(pdMS_TO_TICKS(HEALTH_CHECK_DELAY_MS));
     mb_device_check_run();
-    /* Самозавершение — это разовая операция при старте системы. */
+    /* Снимаем задачу с мониторинга стека ПЕРЕД удалением TCB (исключает UAF в diagnostics_collect) */
+    diagnostics_unregister_task(xTaskGetCurrentTaskHandle());
     vTaskDelete(NULL);
 }
 
@@ -214,6 +215,28 @@ static void log_reset_reason(void)
     }
 }
 
+/* --- Технологическая блокировка и MQTT-уведомление для OTA --- */
+static bool controller_ota_safety_check(char *reason_buf, size_t reason_len)
+{
+    sm_state_t st = state_machine_get_state();
+    /* Разрешаем OTA только в IDLE либо в FAULT при полностью обесточенных DO */
+    if (st != SM_IDLE && st != SM_FAULT) {
+        if (reason_buf && reason_len > 0) {
+            snprintf(reason_buf, reason_len,
+                     "OTA запрещено в режиме %s: остановите установку в IDLE",
+                     sm_state_name(st));
+        }
+        return false;
+    }
+    return true;
+}
+
+static void controller_ota_notify_cb(const ota_status_t *status)
+{
+    (void)status;
+    mqtt_app_request_ota_publish();
+}
+
 void app_main(void)
 {
     ESP_LOGI(TAG, "=== Контроллер обратного осмоса ===");
@@ -271,6 +294,11 @@ void app_main(void)
     state_machine_init();
     doser_init();
     telemetry_init();
+
+    /* 9.3. Менеджер OTA: регистрация блокировки по КА и 10с таймер анти-отката */
+    ota_manager_register_safety_cb(controller_ota_safety_check);
+    ota_manager_register_notify_cb(controller_ota_notify_cb);
+    ESP_ERROR_CHECK(ota_manager_init());
 
     /* 9.6. Phase-1: регистрация клиентов watchdog'а ДО запуска задач.
      *      process — критичная, перезагружаем при stale 10с.

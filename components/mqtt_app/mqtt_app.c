@@ -25,6 +25,7 @@ extern void mqtt_publish_alarm(esp_mqtt_client_handle_t client, const alarm_entr
 extern void mqtt_publish_online(esp_mqtt_client_handle_t client);
 extern void mqtt_publish_diagnostics(esp_mqtt_client_handle_t client);
 extern void mqtt_publish_config_snapshot(esp_mqtt_client_handle_t client, const char *section);
+extern void mqtt_publish_ota_status(esp_mqtt_client_handle_t client);
 extern void mqtt_subscribe_all(esp_mqtt_client_handle_t client);
 extern void mqtt_subscribe_handle_message(const char *topic, int topic_len,
                                            const char *data, int data_len);
@@ -35,6 +36,7 @@ static TaskHandle_t s_task_handle = NULL;
 static volatile bool s_connected = false;
 static volatile bool s_sync_requested = false;
 static volatile bool s_config_publish_requested = false;
+static volatile bool s_ota_publish_requested = false;
 
 /* Phase-2 (H-6): сериализация stop/start/reconnect.
  * httpd может одновременно получить два POST /api/v1/config/mqtt — без mutex'а
@@ -181,6 +183,11 @@ static void mqtt_task(void *arg)
         if (sync) {
             republish_active_alarms();
         }
+        bool ota_requested = s_ota_publish_requested;
+        s_ota_publish_requested = false;
+        if (sync || ota_requested) {
+            mqtt_publish_ota_status(s_client);
+        }
 
         /* Публикуем аварии из очереди */
         alarm_entry_t alarm;
@@ -326,6 +333,7 @@ static void mqtt_app_stop_locked(void)
     s_connected = false;
     s_sync_requested = false;
     s_config_publish_requested = false;
+    s_ota_publish_requested = false;
     ESP_LOGI(TAG, "MQTT остановлен");
 }
 
@@ -340,6 +348,14 @@ void mqtt_app_request_sync(void)
 void mqtt_app_request_config_publish(void)
 {
     s_config_publish_requested = true;
+    if (s_task_handle) {
+        xTaskNotifyGive(s_task_handle);
+    }
+}
+
+void mqtt_app_request_ota_publish(void)
+{
+    s_ota_publish_requested = true;
     if (s_task_handle) {
         xTaskNotifyGive(s_task_handle);
     }

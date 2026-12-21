@@ -1,26 +1,14 @@
 /**
  * @file power_meter.h
- * @brief Драйвер счётчика электроэнергии KWS-306L (трёхфазный, RS-485 Modbus RTU)
+ * @brief Драйвер вводного трёхфазного счётчика электроэнергии KWS-306L (RS-485 Modbus RTU)
  *
- * Используется для контроля потребления НД-насоса (slave 20) и ВД-насоса
- * (slave 21). Через FC 0x03 одним блоком читаются регистры 0x000E..0x001B
- * (14 регистров). Конвертация → инженерные единицы.
+ * В шкафу автоматизации установлен ОДИН трёхфазный счётчик KWS-306L (Slave 20,
+ * MB_ADDR_KWS_MAINS), измеряющий входные показатели питающей сети по всем трём
+ * фазам (L1/A, L2/B, L3/C) и общее энергопотребление установки обратного осмоса.
  *
- * Карта регистров (что подтверждено заказчиком):
- *   0x000E voltage     uint16  × 0.1   → В
- *   0x0010 current     uint16  × 0.001 → А
- *   0x0012 power       uint16  × 0.1   → Вт
- *   0x001A energy      uint16  × 0.01  → кВт·ч
- *   0x001B temperature uint16  × 1     → °C
- *
- * ⚠️ TODO datasheet KWS-306L:
- *   - KWS-306L 3-фазный, но в карте только один канал U/I/P. Уточнить
- *     адреса фазных значений (Ua/Ub/Uc, Ia/Ib/Ic).
- *   - Energy uint16 × 0.01 даёт max 655.35 кВт·ч → переполнится за дни.
- *     Реально, скорее всего, 0x001A+0x001B = uint32 energy, а
- *     temperature живёт в другом регистре. Опросить полный блок
- *     0x0000..0x0040 при первом подключении.
- *   - Регистр управления реле 0x003F (FC 0x06) — реализуется отдельно.
+ * Опрашивается одним блоком FC 0x03 с регистра 0x000E длиной 50 регистров (0x000E..0x003F).
+ * Порядок слов 32-битных регистров KWS-306L — Big-Endian (High Word First):
+ *   uint32_val = ((uint32_t)reg[0] << 16) | reg[1].
  */
 #pragma once
 
@@ -32,60 +20,35 @@
 extern "C" {
 #endif
 
-/* Идентификаторы насосов на стороне power_meter */
-typedef enum {
-    PUMP_LP = 0,    /* НД-насос (slave 20, MB_ADDR_KWS_PUMP_LP) */
-    PUMP_HP = 1,    /* ВД-насос (slave 21, MB_ADDR_KWS_PUMP_HP) */
-    PUMP_COUNT
-} pump_id_t;
+#define PM_PHASE_COUNT  3   /* Фазы L1 (A=0), L2 (B=1), L3 (C=2) */
 
 typedef struct {
-    float voltage_V;        /* Напряжение, В                    (raw 0x000E × 0.1)   */
-    float current_A;        /* Ток, А                            (raw 0x0010 × 0.001) */
-    float power_W;          /* Активная мощность, Вт             (raw 0x0012 × 0.1)   */
-    float energy_kWh;       /* Накопленная энергия, кВт·ч        (raw 0x001A × 0.01)  */
-    float temperature_C;    /* Температура корпуса, °C           (raw 0x001B × 1)     */
-    bool  online;           /* Устройство отвечает на шине       */
-    bool  valid;            /* online && first_poll_done && OK   */
+    float    voltage_V[PM_PHASE_COUNT];         /* Фазные напряжения Ua, Ub, Uc, В (0x000E..0x0010 ÷ 100) */
+    float    current_A[PM_PHASE_COUNT];         /* Фазные токи Ia, Ib, Ic, А (0x0011..0x0016 uint32 ÷ 1000) */
+    float    power_W[PM_PHASE_COUNT];           /* Активная мощность фаз Pa, Pb, Pc, Вт (0x0019..0x001E uint32 ÷ 10) */
+    float    energy_phase_kWh[PM_PHASE_COUNT];  /* Накопленная энергия фаз Ea, Eb, Ec, кВт·ч (0x0036..0x003B uint32 ÷ 100) */
+    float    power_total_W;                     /* Суммарная активная мощность установки, Вт (0x0017 uint32 ÷ 10) */
+    float    energy_total_kWh;                  /* Суммарная накопленная энергия установки, кВт·ч (0x0034 uint32 ÷ 100) */
+    float    power_factor;                      /* Суммарный cos φ (0x002F ÷ 1000) */
+    float    frequency_Hz;                      /* Частота сети, Гц (0x0033 ÷ 100) */
+    float    temperature_C;                     /* Температура корпуса/клеммника счётчика, °C (0x003C int16) */
+    uint16_t alarm_flags;                       /* Битовая маска встроенных защит KWS-306L (0x003E) */
+    bool     relay_closed;                      /* Состояние встроенного силового реле (0x003F != 0) */
+    bool     online;                            /* Счётчик отвечает на шине RS-485 */
+    bool     valid;                             /* online && first_poll_done */
 } power_meter_data_t;
 
-/**
- * @brief Инициализация драйвера. Должна быть вызвана один раз при старте.
- *        Все поля state'а зануляются, online/valid = false.
- */
-void power_meter_init(void);
+void  power_meter_init(void);
+void  power_meter_update(void);
+void  power_meter_get_data(power_meter_data_t *out);
 
-/**
- * @brief Цикл обновления (вызывать периодически из process_task / отдельной задачи).
- *        Запрашивает свежие сырые регистры через modbus_poller_get_kws_*_raw,
- *        конвертирует в физические единицы, обновляет внутренний state под локом.
- */
-void power_meter_update(void);
-
-/**
- * @brief Скопировать текущий снимок данных конкретного насоса.
- *
- * @param pump  идентификатор насоса (PUMP_LP / PUMP_HP)
- * @param out   буфер вызывающего; не должен быть NULL.
- *              При недопустимом pump или NULL out — функция ничего не делает.
- */
-void power_meter_get_data(pump_id_t pump, power_meter_data_t *out);
-
-/**
- * @brief Геттеры одиночных значений. Возвращают NaN, если data.valid == false
- *        либо pump >= PUMP_COUNT.
- */
-float power_meter_get_voltage(pump_id_t pump);
-float power_meter_get_current(pump_id_t pump);
-float power_meter_get_power(pump_id_t pump);
-float power_meter_get_energy(pump_id_t pump);
-float power_meter_get_temperature(pump_id_t pump);
-
-/**
- * @brief Online-статус устройства. False до первого успешного опроса
- *        и при потере связи (на основе modbus_poller_is_device_online).
- */
-bool power_meter_is_online(pump_id_t pump);
+float power_meter_get_phase_voltage(uint8_t phase);
+float power_meter_get_phase_current(uint8_t phase);
+float power_meter_get_total_power(void);
+float power_meter_get_total_energy(void);
+float power_meter_get_frequency(void);
+float power_meter_get_temperature(void);
+bool  power_meter_is_online(void);
 
 #ifdef __cplusplus
 }

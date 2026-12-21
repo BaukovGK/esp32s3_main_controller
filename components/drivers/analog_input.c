@@ -27,6 +27,7 @@ static ai_ch_cfg_t s_config[AI_CHANNEL_COUNT];
 static uint16_t s_ma_buf[AI_CHANNEL_COUNT][MA_WINDOW];
 static uint8_t  s_ma_idx;
 static bool     s_ma_filled;
+static bool     s_ma_seeded;
 
 /* Параметры 4-20мА токовой петли — Waveshare Modbus RTU Analog Input 8CH (A).
  *
@@ -76,6 +77,7 @@ void analog_input_init(void)
     memset(s_ma_buf, 0, sizeof(s_ma_buf));
     s_ma_idx = 0;
     s_ma_filled = false;
+    s_ma_seeded = false;
     memset(&s_data, 0, sizeof(s_data));
 
     ESP_LOGI(TAG, "Драйвер AI инициализирован (5 каналов)");
@@ -91,13 +93,28 @@ void analog_input_update(void)
     bool online = modbus_poller_is_device_online(MB_ADDR_WAVESHARE_AI) &&
                   err_ai == ESP_OK;
 
-    /* MA-буфер — приватен для process_task (только update пишет/читает),
-     * lock не нужен. */
-    for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
-        s_ma_buf[ch][s_ma_idx] = raw[ch];
+    /* MA-буфер — приватен для process_task (только update пишет/читает).
+     * При первом валидном пакете засеваем всё окно MA_WINDOW реальным отсчётом,
+     * чтобы не разбавлять живые 4..20 мА стартовыми нулями (иначе 4000/8=500 мкА
+     * вызывало ложный обрыв датчика в первые ~1.4 с после старта). */
+    if (online) {
+        if (!s_ma_seeded) {
+            for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
+                for (int j = 0; j < MA_WINDOW; j++) {
+                    s_ma_buf[ch][j] = raw[ch];
+                }
+            }
+            s_ma_idx = 0;
+            s_ma_filled = true;
+            s_ma_seeded = true;
+        } else {
+            for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
+                s_ma_buf[ch][s_ma_idx] = raw[ch];
+            }
+            s_ma_idx = (s_ma_idx + 1) % MA_WINDOW;
+            if (s_ma_idx == 0) s_ma_filled = true;
+        }
     }
-    s_ma_idx = (s_ma_idx + 1) % MA_WINDOW;
-    if (s_ma_idx == 0) s_ma_filled = true;
 
     int count = s_ma_filled ? MA_WINDOW : (s_ma_idx > 0 ? s_ma_idx : 1);
 

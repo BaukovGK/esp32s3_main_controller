@@ -48,6 +48,8 @@ static const char *TAG = "config";
 #define CFG_WASH_SUP_HI     120
 #define CFG_WASH_DRN_LO     1
 #define CFG_WASH_DRN_HI     60
+#define CFG_WASH_DOS_LO     0
+#define CFG_WASH_DOS_HI     3600
 
 /* Таймауты насосов, мс */
 #define CFG_PUMP_CONF_LO    1000
@@ -63,17 +65,15 @@ static const char *TAG = "config";
 #define CFG_MQTT_INTV_LO    1
 #define CFG_MQTT_INTV_HI    60
 
-/* Phase-5: KWS-306L пороги защиты */
-#define CFG_KWS_IMIN_LO     0.0f
-#define CFG_KWS_IMIN_HI     5.0f
-#define CFG_KWS_IDLY_LO     1000     /* мс */
-#define CFG_KWS_IDLY_HI     30000
+/* Вводной 3-фазный счётчик KWS-306L: пороги защиты сети */
+#define CFG_KWS_VMIN_LO     150.0f
+#define CFG_KWS_VMIN_HI     230.0f
+#define CFG_KWS_VMAX_LO     220.0f
+#define CFG_KWS_VMAX_HI     280.0f
+#define CFG_KWS_VIMB_LO     5.0f
+#define CFG_KWS_VIMB_HI     80.0f
 #define CFG_KWS_TMAX_LO     40.0f    /* °C */
 #define CFG_KWS_TMAX_HI     120.0f
-#define CFG_KWS_VLP_LO      150.0f   /* В: 1-фазное (НД) */
-#define CFG_KWS_VLP_HI      280.0f
-#define CFG_KWS_VHP_LO      150.0f   /* В: фазное от 3-фазного (ВД) */
-#define CFG_KWS_VHP_HI      280.0f
 
 /* NVS string load buffer */
 #define NVS_STR_BUF_SIZE    128
@@ -101,6 +101,7 @@ static const plant_config_t s_defaults = {
         .heat_timeout_min = 30,
         .supply_time_min = 20,
         .drain_time_min = 5,
+        .doser_time_s = 60,
     },
     .timeouts = {
         .pump_confirm_ms = 3000,
@@ -108,7 +109,7 @@ static const plant_config_t s_defaults = {
         .step_timeout_s = 60,
     },
     .mqtt = {
-        .broker_uri = "mqtt://192.168.1.1:1883",
+        .broker_uri = "mqtt://192.168.88.10:1883",
         .username = "",
         .password = "",
         .client_id = "ro_plant",
@@ -121,16 +122,12 @@ static const plant_config_t s_defaults = {
         .username = "",
         .password = "",
     },
-    /* Phase-5: KWS-306L пороги защиты насосов. Значения подобраны под
-     * стандартное оборудование (1ф 220В ±10%, 3ф 380В/√3 ±10%). */
+    /* Вводной 3-фазный счётчик KWS-306L (Slave 20): контроль 3 фаз 230/400 В */
     .kws = {
-        .current_min_A = 0.1f,
-        .current_check_delay_ms = 5000,
+        .voltage_min_V = 190.0f,
+        .voltage_max_V = 255.0f,
+        .max_imbalance_V = 30.0f,
         .temp_max_C = 80.0f,
-        .voltage_lp_min_V = 200.0f,
-        .voltage_lp_max_V = 250.0f,
-        .voltage_hp_min_V = 198.0f,
-        .voltage_hp_max_V = 242.0f,
     },
 };
 
@@ -204,6 +201,7 @@ static void validate_washing(config_washing_t *w)
     w->heat_timeout_min = clamp_i32(w->heat_timeout_min, CFG_WASH_HEAT_LO, CFG_WASH_HEAT_HI, s_defaults.washing.heat_timeout_min);
     w->supply_time_min  = clamp_i32(w->supply_time_min, CFG_WASH_SUP_LO, CFG_WASH_SUP_HI, s_defaults.washing.supply_time_min);
     w->drain_time_min   = clamp_i32(w->drain_time_min, CFG_WASH_DRN_LO, CFG_WASH_DRN_HI, s_defaults.washing.drain_time_min);
+    w->doser_time_s     = clamp_i32(w->doser_time_s, CFG_WASH_DOS_LO, CFG_WASH_DOS_HI, s_defaults.washing.doser_time_s);
 }
 
 static void validate_timeouts(config_timeouts_t *t)
@@ -215,23 +213,14 @@ static void validate_timeouts(config_timeouts_t *t)
 
 static void validate_kws(config_kws_t *k)
 {
-    k->current_min_A          = clamp_float(k->current_min_A, CFG_KWS_IMIN_LO, CFG_KWS_IMIN_HI, s_defaults.kws.current_min_A);
-    k->current_check_delay_ms = clamp_i32(k->current_check_delay_ms, CFG_KWS_IDLY_LO, CFG_KWS_IDLY_HI, s_defaults.kws.current_check_delay_ms);
-    k->temp_max_C             = clamp_float(k->temp_max_C, CFG_KWS_TMAX_LO, CFG_KWS_TMAX_HI, s_defaults.kws.temp_max_C);
-    k->voltage_lp_min_V       = clamp_float(k->voltage_lp_min_V, CFG_KWS_VLP_LO, CFG_KWS_VLP_HI, s_defaults.kws.voltage_lp_min_V);
-    k->voltage_lp_max_V       = clamp_float(k->voltage_lp_max_V, CFG_KWS_VLP_LO, CFG_KWS_VLP_HI, s_defaults.kws.voltage_lp_max_V);
-    k->voltage_hp_min_V       = clamp_float(k->voltage_hp_min_V, CFG_KWS_VHP_LO, CFG_KWS_VHP_HI, s_defaults.kws.voltage_hp_min_V);
-    k->voltage_hp_max_V       = clamp_float(k->voltage_hp_max_V, CFG_KWS_VHP_LO, CFG_KWS_VHP_HI, s_defaults.kws.voltage_hp_max_V);
-    /* min < max — иначе сброс к дефолтам */
-    if (k->voltage_lp_min_V >= k->voltage_lp_max_V) {
-        k->voltage_lp_min_V = s_defaults.kws.voltage_lp_min_V;
-        k->voltage_lp_max_V = s_defaults.kws.voltage_lp_max_V;
-        ESP_LOGW(TAG, "KWS: voltage_lp_min >= max, сброс к дефолтам");
-    }
-    if (k->voltage_hp_min_V >= k->voltage_hp_max_V) {
-        k->voltage_hp_min_V = s_defaults.kws.voltage_hp_min_V;
-        k->voltage_hp_max_V = s_defaults.kws.voltage_hp_max_V;
-        ESP_LOGW(TAG, "KWS: voltage_hp_min >= max, сброс к дефолтам");
+    k->voltage_min_V   = clamp_float(k->voltage_min_V, CFG_KWS_VMIN_LO, CFG_KWS_VMIN_HI, s_defaults.kws.voltage_min_V);
+    k->voltage_max_V   = clamp_float(k->voltage_max_V, CFG_KWS_VMAX_LO, CFG_KWS_VMAX_HI, s_defaults.kws.voltage_max_V);
+    k->max_imbalance_V = clamp_float(k->max_imbalance_V, CFG_KWS_VIMB_LO, CFG_KWS_VIMB_HI, s_defaults.kws.max_imbalance_V);
+    k->temp_max_C      = clamp_float(k->temp_max_C, CFG_KWS_TMAX_LO, CFG_KWS_TMAX_HI, s_defaults.kws.temp_max_C);
+    if (k->voltage_min_V >= k->voltage_max_V) {
+        k->voltage_min_V = s_defaults.kws.voltage_min_V;
+        k->voltage_max_V = s_defaults.kws.voltage_max_V;
+        ESP_LOGW(TAG, "KWS: voltage_min >= max, сброс к дефолтам");
     }
 }
 
@@ -269,6 +258,7 @@ esp_err_t config_manager_init(void)
     load_i32("wash_heat", &s_config.washing.heat_timeout_min);
     load_i32("wash_sup",  &s_config.washing.supply_time_min);
     load_i32("wash_drn",  &s_config.washing.drain_time_min);
+    load_i32("wash_dos",  &s_config.washing.doser_time_s);
 
     load_i32("pmp_conf", &s_config.timeouts.pump_confirm_ms);
     load_i32("pmp_ramp", &s_config.timeouts.pump_ramp_ms);
@@ -285,14 +275,11 @@ esp_err_t config_manager_init(void)
     load_str("web_user", s_config.web_auth.username, sizeof(s_config.web_auth.username));
     load_str("web_pass", s_config.web_auth.password, sizeof(s_config.web_auth.password));
 
-    /* Phase-5: KWS-306L пороги (NVS-ключи короче 15 символов — ограничение NVS) */
-    load_float("kws_imin",   &s_config.kws.current_min_A);
-    load_i32  ("kws_idly",   &s_config.kws.current_check_delay_ms);
-    load_float("kws_tmax",   &s_config.kws.temp_max_C);
-    load_float("kws_vlp_min",&s_config.kws.voltage_lp_min_V);
-    load_float("kws_vlp_max",&s_config.kws.voltage_lp_max_V);
-    load_float("kws_vhp_min",&s_config.kws.voltage_hp_min_V);
-    load_float("kws_vhp_max",&s_config.kws.voltage_hp_max_V);
+    /* Вводной 3-фазный счётчик KWS-306L (NVS-ключи короче 15 символов) */
+    load_float("kws_vmin", &s_config.kws.voltage_min_V);
+    load_float("kws_vmax", &s_config.kws.voltage_max_V);
+    load_float("kws_vimb", &s_config.kws.max_imbalance_V);
+    load_float("kws_tmax", &s_config.kws.temp_max_C);
 
     /* Валидация */
     validate_pressure(&s_config.pressure);
@@ -426,6 +413,7 @@ esp_err_t config_manager_set_washing(const config_washing_t *cfg)
     if (hal_nvs_set_i32("wash_heat", validated.heat_timeout_min) != ESP_OK) ret = ESP_FAIL;
     if (hal_nvs_set_i32("wash_sup", validated.supply_time_min) != ESP_OK) ret = ESP_FAIL;
     if (hal_nvs_set_i32("wash_drn", validated.drain_time_min) != ESP_OK) ret = ESP_FAIL;
+    if (hal_nvs_set_i32("wash_dos", validated.doser_time_s) != ESP_OK) ret = ESP_FAIL;
     if (ret != ESP_OK) {
         ESP_LOGW(TAG, "NVS: не все параметры washing сохранены");
     }
@@ -482,16 +470,14 @@ esp_err_t config_manager_set_kws(const config_kws_t *cfg)
 
     portENTER_CRITICAL(&s_mux);
     s_config.kws = validated;
+    s_revision++;
     portEXIT_CRITICAL(&s_mux);
 
     esp_err_t ret = ESP_OK;
-    if (hal_nvs_set_float("kws_imin",   validated.current_min_A) != ESP_OK) ret = ESP_FAIL;
-    if (hal_nvs_set_i32  ("kws_idly",   validated.current_check_delay_ms) != ESP_OK) ret = ESP_FAIL;
-    if (hal_nvs_set_float("kws_tmax",   validated.temp_max_C) != ESP_OK) ret = ESP_FAIL;
-    if (hal_nvs_set_float("kws_vlp_min",validated.voltage_lp_min_V) != ESP_OK) ret = ESP_FAIL;
-    if (hal_nvs_set_float("kws_vlp_max",validated.voltage_lp_max_V) != ESP_OK) ret = ESP_FAIL;
-    if (hal_nvs_set_float("kws_vhp_min",validated.voltage_hp_min_V) != ESP_OK) ret = ESP_FAIL;
-    if (hal_nvs_set_float("kws_vhp_max",validated.voltage_hp_max_V) != ESP_OK) ret = ESP_FAIL;
+    if (hal_nvs_set_float("kws_vmin", validated.voltage_min_V) != ESP_OK) ret = ESP_FAIL;
+    if (hal_nvs_set_float("kws_vmax", validated.voltage_max_V) != ESP_OK) ret = ESP_FAIL;
+    if (hal_nvs_set_float("kws_vimb", validated.max_imbalance_V) != ESP_OK) ret = ESP_FAIL;
+    if (hal_nvs_set_float("kws_tmax", validated.temp_max_C) != ESP_OK) ret = ESP_FAIL;
     if (ret != ESP_OK) {
         ESP_LOGW(TAG, "NVS: не все параметры kws сохранены");
     }

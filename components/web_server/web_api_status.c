@@ -15,6 +15,7 @@
 #include "analog_input.h"
 #include "flowmeter.h"
 #include "conductivity.h"
+#include "power_meter.h"
 #include "hal_gpio.h"
 #include "alarm_manager.h"
 #include "mqtt_app.h"
@@ -144,9 +145,9 @@ static esp_err_t status_get_handler(httpd_req_t *req)
         cJSON_AddItemToArray(j_flow, ch);
     }
 
-    /* Кондуктометры (4 канала с 2026-05-09 — добавлен σ4=концентрат) */
+    /* Кондуктометры (3 канала -100Т: σ1 FEED, σ2 PERM1, σ3 PERM2) */
     static const char *cond_names[] = {
-        "\xCF\x83" "1", "\xCF\x83" "2", "\xCF\x83" "3", "\xCF\x83" "4"
+        "\xCF\x83" "1", "\xCF\x83" "2", "\xCF\x83" "3"
     };
     _Static_assert(sizeof(cond_names) / sizeof(cond_names[0]) == COND_CHANNEL_COUNT,
                    "cond_names must have COND_CHANNEL_COUNT entries");
@@ -157,12 +158,36 @@ static esp_err_t status_get_handler(httpd_req_t *req)
     for (int i = 0; i < COND_CHANNEL_COUNT; i++) {
         cJSON *ch = cJSON_CreateObject();
         cJSON_AddStringToObject(ch, "name", cond_names[i]);
-        /* Phase-5: channel_ok=false → null */
         add_float_or_null(ch, "value", cd.channel_ok[i] ? cd.conductivity_uS[i] : NAN);
         add_float_or_null(ch, "temp",  cd.channel_ok[i] ? cd.temperature_C[i]   : NAN);
         cJSON_AddBoolToObject(ch, "ok", cd.channel_ok[i]);
         cJSON_AddItemToArray(j_cond, ch);
     }
+
+    /* Вводной трёхфазный счётчик электроэнергии KWS-306L (Slave 20) */
+    power_meter_data_t pm;
+    power_meter_get_data(&pm);
+    cJSON *j_pwr = cJSON_AddObjectToObject(root, "power");
+    cJSON_AddBoolToObject(j_pwr, "online", pm.online);
+    cJSON_AddBoolToObject(j_pwr, "relay", pm.relay_closed);
+    cJSON_AddNumberToObject(j_pwr, "alarm_flags", pm.alarm_flags);
+    add_float_or_null(j_pwr, "ua", pm.valid ? pm.voltage_V[0] : NAN);
+    add_float_or_null(j_pwr, "ub", pm.valid ? pm.voltage_V[1] : NAN);
+    add_float_or_null(j_pwr, "uc", pm.valid ? pm.voltage_V[2] : NAN);
+    add_float_or_null(j_pwr, "ia", pm.valid ? pm.current_A[0] : NAN);
+    add_float_or_null(j_pwr, "ib", pm.valid ? pm.current_A[1] : NAN);
+    add_float_or_null(j_pwr, "ic", pm.valid ? pm.current_A[2] : NAN);
+    add_float_or_null(j_pwr, "pa", pm.valid ? pm.power_W[0] : NAN);
+    add_float_or_null(j_pwr, "pb", pm.valid ? pm.power_W[1] : NAN);
+    add_float_or_null(j_pwr, "pc", pm.valid ? pm.power_W[2] : NAN);
+    add_float_or_null(j_pwr, "p_total", pm.valid ? pm.power_total_W : NAN);
+    add_float_or_null(j_pwr, "energy_total", pm.valid ? pm.energy_total_kWh : NAN);
+    add_float_or_null(j_pwr, "ea", pm.valid ? pm.energy_phase_kWh[0] : NAN);
+    add_float_or_null(j_pwr, "eb", pm.valid ? pm.energy_phase_kWh[1] : NAN);
+    add_float_or_null(j_pwr, "ec", pm.valid ? pm.energy_phase_kWh[2] : NAN);
+    add_float_or_null(j_pwr, "pf", pm.valid ? pm.power_factor : NAN);
+    add_float_or_null(j_pwr, "freq", pm.valid ? pm.frequency_Hz : NAN);
+    add_float_or_null(j_pwr, "temp", pm.valid ? pm.temperature_C : NAN);
 
     /* Телеметрия */
     const telemetry_data_t *tel = telemetry_get();
@@ -206,11 +231,18 @@ static esp_err_t config_get_handler(httpd_req_t *req)
     cJSON_AddNumberToObject(j_wash, "heat_timeout_min", cfg->washing.heat_timeout_min);
     cJSON_AddNumberToObject(j_wash, "supply_time_min", cfg->washing.supply_time_min);
     cJSON_AddNumberToObject(j_wash, "drain_time_min", cfg->washing.drain_time_min);
+    cJSON_AddNumberToObject(j_wash, "doser_time_s", cfg->washing.doser_time_s);
 
     cJSON *j_tout = cJSON_AddObjectToObject(root, "timeouts");
     cJSON_AddNumberToObject(j_tout, "pump_confirm_ms", cfg->timeouts.pump_confirm_ms);
     cJSON_AddNumberToObject(j_tout, "pump_ramp_ms", cfg->timeouts.pump_ramp_ms);
     cJSON_AddNumberToObject(j_tout, "step_timeout_s", cfg->timeouts.step_timeout_s);
+
+    cJSON *j_kws = cJSON_AddObjectToObject(root, "kws");
+    cJSON_AddNumberToObject(j_kws, "voltage_min_V", cfg->kws.voltage_min_V);
+    cJSON_AddNumberToObject(j_kws, "voltage_max_V", cfg->kws.voltage_max_V);
+    cJSON_AddNumberToObject(j_kws, "max_imbalance_V", cfg->kws.max_imbalance_V);
+    cJSON_AddNumberToObject(j_kws, "temp_max_C", cfg->kws.temp_max_C);
 
     cJSON *j_mqtt = cJSON_AddObjectToObject(root, "mqtt");
     cJSON_AddStringToObject(j_mqtt, "broker_uri", cfg->mqtt.broker_uri);

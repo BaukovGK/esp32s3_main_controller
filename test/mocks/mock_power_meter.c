@@ -1,84 +1,81 @@
 /**
  * @file mock_power_meter.c
- * @brief Мок-реализация power_meter API. Используется в test_state_machine.
+ * @brief Мок-реализация power_meter API (один трёхфазный вводной KWS-306L)
  */
 #include "mock_power_meter.h"
 #include <math.h>
 #include <string.h>
 
-static power_meter_data_t s_data[PUMP_COUNT];
-
-/* === Управление из тестов === */
+static power_meter_data_t s_data;
 
 void mock_pm_reset(void)
 {
-    memset(s_data, 0, sizeof(s_data));
-    /* offline / valid=false → геттеры NaN */
+    memset(&s_data, 0, sizeof(s_data));
 }
 
-void mock_pm_set(pump_id_t pump, float V, float A, float W,
-                 float kWh, float T, bool online)
+void mock_pm_set_3phase(float ua, float ub, float uc,
+                        float ia, float ib, float ic,
+                        float p_total_W, float energy_total_kWh,
+                        float freq_Hz, float temp_C, bool online)
 {
-    if (pump >= PUMP_COUNT) return;
-    s_data[pump].voltage_V     = V;
-    s_data[pump].current_A     = A;
-    s_data[pump].power_W       = W;
-    s_data[pump].energy_kWh    = kWh;
-    s_data[pump].temperature_C = T;
-    s_data[pump].online        = online;
-    s_data[pump].valid         = online;
+    memset(&s_data, 0, sizeof(s_data));
+    s_data.voltage_V[0]      = ua;
+    s_data.voltage_V[1]      = ub;
+    s_data.voltage_V[2]      = uc;
+    s_data.current_A[0]      = ia;
+    s_data.current_A[1]      = ib;
+    s_data.current_A[2]      = ic;
+    s_data.power_total_W     = p_total_W;
+    s_data.energy_total_kWh  = energy_total_kWh;
+    s_data.frequency_Hz      = freq_Hz;
+    s_data.temperature_C     = temp_C;
+    s_data.power_factor      = 0.98f;
+    s_data.relay_closed      = true;
+    s_data.online            = online;
+    s_data.valid             = online;
 }
 
-/* === Реализация production API === */
+void power_meter_init(void)   { mock_pm_reset(); }
+void power_meter_update(void) {}
 
-void power_meter_init(void)
+void power_meter_get_data(power_meter_data_t *out)
 {
-    mock_pm_reset();
+    if (out) *out = s_data;
 }
 
-void power_meter_update(void)
+float power_meter_get_phase_voltage(uint8_t phase)
 {
-    /* No-op в моке: тесты задают данные напрямую через mock_pm_set(). */
+    if (phase >= PM_PHASE_COUNT || !s_data.valid) return NAN;
+    return s_data.voltage_V[phase];
 }
 
-void power_meter_get_data(pump_id_t pump, power_meter_data_t *out)
+float power_meter_get_phase_current(uint8_t phase)
 {
-    if (out == NULL || pump >= PUMP_COUNT) return;
-    *out = s_data[pump];
+    if (phase >= PM_PHASE_COUNT || !s_data.valid) return NAN;
+    return s_data.current_A[phase];
 }
 
-float power_meter_get_voltage(pump_id_t pump)
+float power_meter_get_total_power(void)
 {
-    if (pump >= PUMP_COUNT || !s_data[pump].valid) return NAN;
-    return s_data[pump].voltage_V;
+    return s_data.valid ? s_data.power_total_W : NAN;
 }
 
-float power_meter_get_current(pump_id_t pump)
+float power_meter_get_total_energy(void)
 {
-    if (pump >= PUMP_COUNT || !s_data[pump].valid) return NAN;
-    return s_data[pump].current_A;
+    return s_data.valid ? s_data.energy_total_kWh : NAN;
 }
 
-float power_meter_get_power(pump_id_t pump)
+float power_meter_get_frequency(void)
 {
-    if (pump >= PUMP_COUNT || !s_data[pump].valid) return NAN;
-    return s_data[pump].power_W;
+    return s_data.valid ? s_data.frequency_Hz : NAN;
 }
 
-float power_meter_get_energy(pump_id_t pump)
+float power_meter_get_temperature(void)
 {
-    if (pump >= PUMP_COUNT || !s_data[pump].valid) return NAN;
-    return s_data[pump].energy_kWh;
+    return s_data.valid ? s_data.temperature_C : NAN;
 }
 
-float power_meter_get_temperature(pump_id_t pump)
+bool power_meter_is_online(void)
 {
-    if (pump >= PUMP_COUNT || !s_data[pump].valid) return NAN;
-    return s_data[pump].temperature_C;
-}
-
-bool power_meter_is_online(pump_id_t pump)
-{
-    if (pump >= PUMP_COUNT) return false;
-    return s_data[pump].online;
+    return s_data.online;
 }

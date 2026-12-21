@@ -30,11 +30,12 @@ static void test_config_snapshot_publishes_all_sections_retained(void)
 {
     mqtt_publish_config_snapshot(NULL, NULL);
 
-    TEST_ASSERT_EQUAL_INT(4, mock_mqtt_publish_count);
+    TEST_ASSERT_EQUAL_INT(5, mock_mqtt_publish_count);
     assert_message_metadata(0, "ro_plant/status/config/pressure");
     assert_message_metadata(1, "ro_plant/status/config/doser");
     assert_message_metadata(2, "ro_plant/status/config/washing");
     assert_message_metadata(3, "ro_plant/status/config/timeouts");
+    assert_message_metadata(4, "ro_plant/status/config/kws");
 
     cJSON *pressure = payload_at(0);
     TEST_ASSERT_NOT_NULL(pressure);
@@ -55,6 +56,7 @@ static void test_config_snapshot_publishes_all_sections_retained(void)
     TEST_ASSERT_EQUAL_INT(30, cJSON_GetObjectItem(washing, "heat_timeout_min")->valueint);
     TEST_ASSERT_EQUAL_INT(20, cJSON_GetObjectItem(washing, "supply_time_min")->valueint);
     TEST_ASSERT_EQUAL_INT(5, cJSON_GetObjectItem(washing, "drain_time_min")->valueint);
+    TEST_ASSERT_EQUAL_INT(60, cJSON_GetObjectItem(washing, "doser_time_s")->valueint);
     cJSON_Delete(washing);
 }
 

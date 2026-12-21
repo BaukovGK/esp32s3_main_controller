@@ -1,21 +1,20 @@
 /**
  * @file power_meter.c
- * @brief Драйвер счётчиков электроэнергии KWS-306L (НД и ВД насосы).
+ * @brief Драйвер вводного трёхфазного счётчика электроэнергии KWS-306L (Slave 20)
  *
- * Опрашиваемый блок 14 регистров 0x000E..0x001B читается одним запросом
- * FC 0x03 через modbus_poller (CID_KWS_PUMP_LP / CID_KWS_PUMP_HP).
- * Драйвер хранит снимок последних значений в s_data[], защищённый
- * portMUX_TYPE спинлоком (по образцу conductivity.c, Phase-4 M-4).
- *
- * Известные регистры в блоке (см. power_meter.h, TODO datasheet):
- *   offset 0  (0x000E) voltage     × 0.1   → В
- *   offset 2  (0x0010) current     × 0.001 → А
- *   offset 4  (0x0012) power       × 0.1   → Вт
- *   offset 12 (0x001A) energy      × 0.01  → кВт·ч  (TODO uint32?)
- *   offset 13 (0x001B) temperature × 1     → °C
- *   offset 1, 3, 5..11             — неизвестно (см. datasheet TODO)
- *
- * При offline / ESP_ERR_INVALID_STATE / TIMEOUT → valid=false, геттеры NaN.
+ * Читает блок 50 регистров 0x000E..0x003F через modbus_poller_get_kws_mains_raw().
+ * Смещения от mb_reg_start = 0x000E (14):
+ *   0..2   (0x000E..0x0010): Ua, Ub, Uc       (uint16 × 0.01 В)
+ *   3..8   (0x0011..0x0016): Ia, Ib, Ic       (3 × uint32 HI:LO × 0.001 А)
+ *   9..10  (0x0017..0x0018): P_total          (uint32 HI:LO × 0.1 Вт)
+ *   11..16 (0x0019..0x001E): Pa, Pb, Pc       (3 × uint32 HI:LO × 0.1 Вт)
+ *   33     (0x002F):         PF_total         (uint16 × 0.001)
+ *   37     (0x0033):         Frequency        (uint16 × 0.01 Гц)
+ *   38..39 (0x0034..0x0035): E_total          (uint32 HI:LO × 0.01 кВт·ч)
+ *   40..45 (0x0036..0x003B): Ea, Eb, Ec       (3 × uint32 HI:LO × 0.01 кВт·ч)
+ *   46     (0x003C):         Temperature      (int16 × 1.0 °C)
+ *   48     (0x003E):         Alarm bitmask    (uint16)
+ *   49     (0x003F):         Relay state      (uint16: 0=OFF, 1=ON)
  */
 #include "power_meter.h"
 #include "modbus_poller.h"
@@ -25,146 +24,143 @@
 #include "freertos/portmacro.h"
 #include <string.h>
 #include <math.h>
-#include <stddef.h>
 
 static const char *TAG = "kws_drv";
 
 /* --- Смещения регистров от mb_reg_start = 0x000E --- */
-#define KWS_REG_OFFSET_VOLTAGE   0   /* 0x000E - 0x000E */
-#define KWS_REG_OFFSET_CURRENT   2   /* 0x0010 - 0x000E */
-#define KWS_REG_OFFSET_POWER     4   /* 0x0012 - 0x000E */
-#define KWS_REG_OFFSET_ENERGY   12   /* 0x001A - 0x000E */
-#define KWS_REG_OFFSET_TEMP     13   /* 0x001B - 0x000E */
+#define KWS_OFF_UA          0   /* 0x000E */
+#define KWS_OFF_IA_HI       3   /* 0x0011 (шаг 2 рег. на фазу) */
+#define KWS_OFF_PTOT_HI     9   /* 0x0017 */
+#define KWS_OFF_PA_HI       11  /* 0x0019 (шаг 2 рег. на фазу) */
+#define KWS_OFF_PF_TOT      33  /* 0x002F */
+#define KWS_OFF_FREQ        37  /* 0x0033 */
+#define KWS_OFF_ETOT_HI     38  /* 0x0034 */
+#define KWS_OFF_EA_HI       40  /* 0x0036 (шаг 2 рег. на фазу) */
+#define KWS_OFF_TEMP        46  /* 0x003C */
+#define KWS_OFF_ALARM       48  /* 0x003E */
+#define KWS_OFF_RELAY       49  /* 0x003F */
 
-/* --- Множители raw → инженерные единицы --- */
-#define KWS_VOLTAGE_SCALE   0.1f       /* В   */
-#define KWS_CURRENT_SCALE   0.001f     /* А   */
-#define KWS_POWER_SCALE     0.1f       /* Вт  */
-#define KWS_ENERGY_SCALE    0.01f      /* кВт·ч */
-#define KWS_TEMP_SCALE      1.0f       /* °C  */
+/* --- Коэффициенты пересчёта --- */
+#define KWS_SCALE_VOLTAGE   0.01f
+#define KWS_SCALE_CURRENT   0.001f
+#define KWS_SCALE_POWER     0.1f
+#define KWS_SCALE_PF        0.001f
+#define KWS_SCALE_FREQ      0.01f
+#define KWS_SCALE_ENERGY    0.01f
+#define KWS_SCALE_TEMP      1.0f
 
-/* --- Соответствие pump_id_t → MB slave addr --- */
-static uint8_t pump_slave_addr(pump_id_t pump)
-{
-    switch (pump) {
-        case PUMP_LP: return MB_ADDR_KWS_PUMP_LP;
-        case PUMP_HP: return MB_ADDR_KWS_PUMP_HP;
-        default:      return 0;
-    }
-}
-
-/* --- Снимок состояния, защищён спинлоком --- */
-static power_meter_data_t s_data[PUMP_COUNT];
+static power_meter_data_t s_data;
 static portMUX_TYPE s_data_mux = portMUX_INITIALIZER_UNLOCKED;
+
+static inline uint32_t u32_hi_lo(const uint16_t *r)
+{
+    return ((uint32_t)r[0] << 16) | (uint32_t)r[1];
+}
 
 void power_meter_init(void)
 {
     portENTER_CRITICAL(&s_data_mux);
-    memset(s_data, 0, sizeof(s_data));
+    memset(&s_data, 0, sizeof(s_data));
     portEXIT_CRITICAL(&s_data_mux);
-    ESP_LOGI(TAG, "Драйвер KWS-306L инициализирован (LP=%d, HP=%d)",
-             MB_ADDR_KWS_PUMP_LP, MB_ADDR_KWS_PUMP_HP);
-}
-
-/* Чтение блока через соответствующий getter. Один блок = 14 регистров. */
-static esp_err_t read_block(pump_id_t pump, uint16_t *out)
-{
-    if (pump == PUMP_LP) return modbus_poller_get_kws_lp_raw(out, CID_KWS_REG_COUNT);
-    if (pump == PUMP_HP) return modbus_poller_get_kws_hp_raw(out, CID_KWS_REG_COUNT);
-    return ESP_ERR_NOT_FOUND;
-}
-
-/* Конвертация raw-блока в power_meter_data_t (без локов).
- * Если valid=false — все поля кроме online остаются нулями (без NaN —
- * NaN выдаётся только на стороне геттера). */
-static void convert_block(const uint16_t *regs, bool online, bool ok,
-                          power_meter_data_t *out)
-{
-    memset(out, 0, sizeof(*out));
-    out->online = online;
-    out->valid  = online && ok;
-    if (!out->valid) {
-        return;
-    }
-    out->voltage_V     = (float)regs[KWS_REG_OFFSET_VOLTAGE] * KWS_VOLTAGE_SCALE;
-    out->current_A     = (float)regs[KWS_REG_OFFSET_CURRENT] * KWS_CURRENT_SCALE;
-    out->power_W       = (float)regs[KWS_REG_OFFSET_POWER]   * KWS_POWER_SCALE;
-    out->energy_kWh    = (float)regs[KWS_REG_OFFSET_ENERGY]  * KWS_ENERGY_SCALE;
-    out->temperature_C = (float)regs[KWS_REG_OFFSET_TEMP]    * KWS_TEMP_SCALE;
+    ESP_LOGI(TAG, "Драйвер вводного 3-фазного счётчика KWS-306L инициализирован (slave=%d)",
+             MB_ADDR_KWS_MAINS);
 }
 
 void power_meter_update(void)
 {
-    power_meter_data_t snapshots[PUMP_COUNT];
+    uint16_t regs[CID_KWS_REG_COUNT];
+    esp_err_t err = modbus_poller_get_kws_mains_raw(regs, CID_KWS_REG_COUNT);
+    bool online = modbus_poller_is_device_online(MB_ADDR_KWS_MAINS);
+    bool valid  = online && (err == ESP_OK);
 
-    for (int i = 0; i < PUMP_COUNT; i++) {
-        uint16_t regs[CID_KWS_REG_COUNT];
-        esp_err_t err = read_block((pump_id_t)i, regs);
-        bool dev_online = modbus_poller_is_device_online(pump_slave_addr((pump_id_t)i));
-        bool ok = (err == ESP_OK);
-        convert_block(regs, dev_online, ok, &snapshots[i]);
-    }
+    power_meter_data_t snap;
+    memset(&snap, 0, sizeof(snap));
+    snap.online = online;
+    snap.valid  = valid;
 
-    portENTER_CRITICAL(&s_data_mux);
-    for (int i = 0; i < PUMP_COUNT; i++) {
-        s_data[i] = snapshots[i];
-    }
-    portEXIT_CRITICAL(&s_data_mux);
-}
-
-void power_meter_get_data(pump_id_t pump, power_meter_data_t *out)
-{
-    if (out == NULL || pump >= PUMP_COUNT) return;
-    portENTER_CRITICAL(&s_data_mux);
-    *out = s_data[pump];
-    portEXIT_CRITICAL(&s_data_mux);
-}
-
-/* --- Helper: атомарно скопировать только нужное поле и флаг valid --- */
-static float read_field_locked(pump_id_t pump, size_t offset)
-{
-    if (pump >= PUMP_COUNT) return NAN;
-    portENTER_CRITICAL(&s_data_mux);
-    bool valid = s_data[pump].valid;
-    float value = NAN;
     if (valid) {
-        const char *base = (const char *)&s_data[pump];
-        value = *(const float *)(base + offset);
+        for (int p = 0; p < PM_PHASE_COUNT; p++) {
+            snap.voltage_V[p]        = (float)regs[KWS_OFF_UA + p] * KWS_SCALE_VOLTAGE;
+            snap.current_A[p]        = (float)u32_hi_lo(&regs[KWS_OFF_IA_HI + p * 2]) * KWS_SCALE_CURRENT;
+            snap.power_W[p]          = (float)u32_hi_lo(&regs[KWS_OFF_PA_HI + p * 2]) * KWS_SCALE_POWER;
+            snap.energy_phase_kWh[p] = (float)u32_hi_lo(&regs[KWS_OFF_EA_HI + p * 2]) * KWS_SCALE_ENERGY;
+        }
+        snap.power_total_W    = (float)u32_hi_lo(&regs[KWS_OFF_PTOT_HI]) * KWS_SCALE_POWER;
+        snap.energy_total_kWh = (float)u32_hi_lo(&regs[KWS_OFF_ETOT_HI]) * KWS_SCALE_ENERGY;
+        snap.power_factor     = (float)regs[KWS_OFF_PF_TOT] * KWS_SCALE_PF;
+        snap.frequency_Hz     = (float)regs[KWS_OFF_FREQ] * KWS_SCALE_FREQ;
+        snap.temperature_C    = (float)((int16_t)regs[KWS_OFF_TEMP]) * KWS_SCALE_TEMP;
+        snap.alarm_flags      = regs[KWS_OFF_ALARM];
+        snap.relay_closed     = (regs[KWS_OFF_RELAY] != 0);
     }
-    portEXIT_CRITICAL(&s_data_mux);
-    return value;
-}
 
-float power_meter_get_voltage(pump_id_t pump)
-{
-    return read_field_locked(pump, offsetof(power_meter_data_t, voltage_V));
-}
-
-float power_meter_get_current(pump_id_t pump)
-{
-    return read_field_locked(pump, offsetof(power_meter_data_t, current_A));
-}
-
-float power_meter_get_power(pump_id_t pump)
-{
-    return read_field_locked(pump, offsetof(power_meter_data_t, power_W));
-}
-
-float power_meter_get_energy(pump_id_t pump)
-{
-    return read_field_locked(pump, offsetof(power_meter_data_t, energy_kWh));
-}
-
-float power_meter_get_temperature(pump_id_t pump)
-{
-    return read_field_locked(pump, offsetof(power_meter_data_t, temperature_C));
-}
-
-bool power_meter_is_online(pump_id_t pump)
-{
-    if (pump >= PUMP_COUNT) return false;
     portENTER_CRITICAL(&s_data_mux);
-    bool on = s_data[pump].online;
+    s_data = snap;
+    portEXIT_CRITICAL(&s_data_mux);
+}
+
+void power_meter_get_data(power_meter_data_t *out)
+{
+    if (!out) return;
+    portENTER_CRITICAL(&s_data_mux);
+    *out = s_data;
+    portEXIT_CRITICAL(&s_data_mux);
+}
+
+float power_meter_get_phase_voltage(uint8_t phase)
+{
+    if (phase >= PM_PHASE_COUNT) return NAN;
+    portENTER_CRITICAL(&s_data_mux);
+    float v = s_data.valid ? s_data.voltage_V[phase] : NAN;
+    portEXIT_CRITICAL(&s_data_mux);
+    return v;
+}
+
+float power_meter_get_phase_current(uint8_t phase)
+{
+    if (phase >= PM_PHASE_COUNT) return NAN;
+    portENTER_CRITICAL(&s_data_mux);
+    float v = s_data.valid ? s_data.current_A[phase] : NAN;
+    portEXIT_CRITICAL(&s_data_mux);
+    return v;
+}
+
+float power_meter_get_total_power(void)
+{
+    portENTER_CRITICAL(&s_data_mux);
+    float v = s_data.valid ? s_data.power_total_W : NAN;
+    portEXIT_CRITICAL(&s_data_mux);
+    return v;
+}
+
+float power_meter_get_total_energy(void)
+{
+    portENTER_CRITICAL(&s_data_mux);
+    float v = s_data.valid ? s_data.energy_total_kWh : NAN;
+    portEXIT_CRITICAL(&s_data_mux);
+    return v;
+}
+
+float power_meter_get_frequency(void)
+{
+    portENTER_CRITICAL(&s_data_mux);
+    float v = s_data.valid ? s_data.frequency_Hz : NAN;
+    portEXIT_CRITICAL(&s_data_mux);
+    return v;
+}
+
+float power_meter_get_temperature(void)
+{
+    portENTER_CRITICAL(&s_data_mux);
+    float v = s_data.valid ? s_data.temperature_C : NAN;
+    portEXIT_CRITICAL(&s_data_mux);
+    return v;
+}
+
+bool power_meter_is_online(void)
+{
+    portENTER_CRITICAL(&s_data_mux);
+    bool on = s_data.online;
     portEXIT_CRITICAL(&s_data_mux);
     return on;
 }

@@ -43,18 +43,17 @@ static void seed_ai_correct(void)
     mock_mb_set_holding(MB_ADDR_WAVESHARE_AI, 0x1000, modes, 8);
 }
 
-/* Helper: KWS LP/HP корректные (typical 230 V, 5 A, 1100 W, 12.5 kWh, 45°C) */
+/* Helper: вводной трёхфазный KWS-306L (Slave 20, 50 рег.): Ua=Ub=Uc=230.00 В, T=42 °C */
 static void seed_kws_correct(void)
 {
-    uint16_t regs[14] = {0};
-    regs[0]  = 2300;   /* voltage 230.0 V */
-    regs[2]  = 5000;   /* current 5.000 A */
-    regs[4]  = 11000;  /* power 1100 W    */
-    regs[12] = 1250;   /* energy 12.5 kWh */
-    regs[13] = 45;     /* temp 45 °C      */
-    mock_mb_set_kws_lp(regs, 14);
-    mock_mb_set_kws_hp(regs, 14);
-    /* Драйвер обновляет внутренний snapshot из mock-данных */
+    uint16_t regs[CID_KWS_REG_COUNT] = {0};
+    regs[0]  = 23000;  /* Ua = 230.00 В */
+    regs[1]  = 23000;  /* Ub = 230.00 В */
+    regs[2]  = 23000;  /* Uc = 230.00 В */
+    regs[37] = 5000;   /* 50.00 Гц */
+    regs[46] = 42;     /* 42 °C */
+    regs[49] = 1;      /* реле замкнуто */
+    mock_mb_set_kws_mains(regs, CID_KWS_REG_COUNT);
     power_meter_update();
 }
 
@@ -68,13 +67,13 @@ static void seed_urzh_correct(void)
     flowmeter_update();
 }
 
-/* Helper: СЛ21 корректные (0 µS/cm, 25.0 °C — внутри sanity-диапазона) */
+/* Helper: СЛ21 корректные (СЛ21-201 6 рег., СЛ21-101 3 рег.) */
 static void seed_sl21_correct(void)
 {
     uint16_t c10[6] = { 0, 0, 250,  0, 0, 250 };  /* T = 250/10 = 25.0 °C */
-    uint16_t c11[6] = { 0, 0, 250,  0, 0, 250 };
+    uint16_t c11[3] = { 0, 0, 250 };
     mock_mb_set_cond10(c10, 6);
-    mock_mb_set_cond11(c11, 6);
+    mock_mb_set_cond11(c11, 3);
     conductivity_update();
 }
 
@@ -168,18 +167,13 @@ void test_check_kws_voltage_oor_raises_alarm(void)
     seed_urzh_correct();
     seed_sl21_correct();
 
-    /* HP-насос: voltage = 300 В (raw 3000) — вне [50..280] */
-    uint16_t lp[14] = {0};
-    lp[0] = 2300;     /* 230 V — норма */
-    lp[2] = 5000;
-    lp[13] = 45;
-    mock_mb_set_kws_lp(lp, 14);
-
-    uint16_t hp[14] = {0};
-    hp[0] = 3000;     /* 300 V — out of range */
-    hp[2] = 5000;
-    hp[13] = 45;
-    mock_mb_set_kws_hp(hp, 14);
+    /* Фаза L3: voltage = 300.00 В (raw 30000) — вне [50..280] */
+    uint16_t kws[CID_KWS_REG_COUNT] = {0};
+    kws[0]  = 23000;   /* L1: 230 В */
+    kws[1]  = 23000;   /* L2: 230 В */
+    kws[2]  = 30000;   /* L3: 300 В — out of range */
+    kws[46] = 45;
+    mock_mb_set_kws_mains(kws, CID_KWS_REG_COUNT);
     power_meter_update();
 
     esp_err_t err = mb_device_check_run();

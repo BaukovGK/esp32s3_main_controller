@@ -26,6 +26,7 @@ static const plant_config_t s_defaults = {
         .heat_timeout_min = 30,
         .supply_time_min = 20,
         .drain_time_min = 5,
+        .doser_time_s = 60,
     },
     .timeouts = {
         .pump_confirm_ms = 3000,
@@ -45,13 +46,10 @@ static const plant_config_t s_defaults = {
         .password = "",
     },
     .kws = {
-        .current_min_A = 0.1f,
-        .current_check_delay_ms = 5000,
+        .voltage_min_V = 190.0f,
+        .voltage_max_V = 255.0f,
+        .max_imbalance_V = 30.0f,
         .temp_max_C = 80.0f,
-        .voltage_lp_min_V = 200.0f,
-        .voltage_lp_max_V = 250.0f,
-        .voltage_hp_min_V = 198.0f,
-        .voltage_hp_max_V = 242.0f,
     },
 };
 
