@@ -402,6 +402,119 @@ void test_sm_persistence_clean_start_after_idle(void)
     TEST_ASSERT_EQUAL(0, st.fault_flags);
 }
 
+/* 12. WASHING 3 стадии: проверка реле RO1..RO5 на стадиях и полного стопа на паузах кранов */
+void test_sm_washing_3stage_outputs_and_doser(void)
+{
+    /* Даём DI6 подтверждение насоса RO1, чтобы не сработал pump1 timeout при длинных интервалах */
+    mock_hal_gpio_set_di(0xFF);
+    mock_analog_set(AI_CH_T, 20.0f);
+
+    enter_washing_heating();
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+
+    /* Стадия 1 (WASH_HEATING, t < 60с): RO1=ON, RO4=ON, RO5(дозатор)=ON, RO2=OFF, RO3=OFF */
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_FEED));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_STAGE1));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_STAGE2));
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_HEATER));
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_DOSER));
+
+    /* После истечения doser_time_s (60 с), но до прогрева: RO5 выключается, RO1 и RO4 продолжают */
+    mock_esp_timer_advance(61LL * 1000000LL);
+    state_machine_update();
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_FEED));
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_HEATER));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_DOSER));
+
+    /* Раствор прогрелся до 35°C → ОСТАНОВКА 1 (WASH_WAIT_SUPPLY): ВСЕ выходы 0x00 для переключения кранов */
+    mock_analog_set(AI_CH_T, 35.0f);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(WASH_WAIT_SUPPLY, state_machine_get_status().wash_sub);
+    TEST_ASSERT_EQUAL_UINT8(0x00, mock_hal_gpio_get_do());
+
+    /* Оператор переключил краны → Стадия 2 (WASH_SUPPLY): ТОЛЬКО насос химмойки RO1 (RO2=OFF, RO5=OFF) */
+    state_machine_send_command(CMD_CONFIRM_WASH_PHASE);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(WASH_SUPPLY, state_machine_get_status().wash_sub);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_FEED));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_STAGE1));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_STAGE2));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_DOSER));
+
+    /* Истечение supply_time_min (20 мин) → ОСТАНОВКА 2 (WASH_WAIT_DRAIN): ВСЕ выходы 0x00 */
+    mock_esp_timer_advance(20LL * 60 * 1000000LL + 100000LL);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(WASH_WAIT_DRAIN, state_machine_get_status().wash_sub);
+    TEST_ASSERT_EQUAL_UINT8(0x00, mock_hal_gpio_get_do());
+
+    /* Оператор переключил краны на отхожую ёмкость → Стадия 3 (WASH_DRAIN): работает ТОЛЬКО RO1 */
+    state_machine_send_command(CMD_CONFIRM_WASH_PHASE);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(WASH_DRAIN, state_machine_get_status().wash_sub);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_FEED));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_STAGE1));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_HEATER));
+    TEST_ASSERT_FALSE(mock_hal_gpio_get_do_pin(BOARD_DO_DOSER));
+}
+
+/* 13. MANUAL: управление дозатором RO5 вместе с насосом RO1 */
+void test_sm_manual_doser_control(void)
+{
+    state_machine_send_command(CMD_SET_MANUAL);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(SM_MANUAL, state_machine_get_state());
+
+    uint8_t mask = (1 << (BOARD_DO_PUMP_FEED - 1)) | (1 << (BOARD_DO_DOSER - 1));
+    state_machine_manual_set_do(mask);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_PUMP_FEED));
+    TEST_ASSERT_TRUE(mock_hal_gpio_get_do_pin(BOARD_DO_DOSER));
+}
+
+/* 14. Защиты вводной 3-фазной сети KWS-306L: просадка/обрыв фазы и перекос фаз */
+void test_sm_kws_3phase_mains_faults(void)
+{
+    mock_hal_gpio_set_di(0xFF);
+    /* Нормальная 3-фазная сеть 220/221/220 В */
+    mock_pm_set_3phase(220.0f, 221.0f, 220.0f, 4.0f, 4.0f, 4.0f, 2600.0f, 100.0f, 50.0f, 40.0f, true);
+
+    state_machine_send_command(CMD_START_AUTO);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(SM_AUTO, state_machine_get_state());
+
+    /* Обрыв фазы L2 (Ub = 110 В < 190 В) → FAULT (INTERLOCK_MAINS_VOLTAGE_OOR) */
+    mock_pm_set_3phase(220.0f, 110.0f, 220.0f, 4.0f, 0.0f, 4.0f, 1700.0f, 100.0f, 50.0f, 40.0f, true);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(SM_FAULT, state_machine_get_state());
+    TEST_ASSERT_TRUE(state_machine_get_status().fault_flags & INTERLOCK_MAINS_VOLTAGE_OOR);
+
+    /* Сброс аварии, проверка перекоса фаз (195 В vs 240 В → 45 В > 30 В) */
+    mock_pm_set_3phase(220.0f, 220.0f, 220.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 50.0f, 40.0f, true);
+    state_machine_send_command(CMD_RESET_FAULT);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(SM_IDLE, state_machine_get_state());
+
+    state_machine_send_command(CMD_START_AUTO);
+    state_machine_update();
+    mock_pm_set_3phase(195.0f, 240.0f, 220.0f, 4.0f, 4.0f, 4.0f, 2500.0f, 100.0f, 50.0f, 40.0f, true);
+    mock_esp_timer_advance(100000);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(SM_FAULT, state_machine_get_state());
+    TEST_ASSERT_TRUE(state_machine_get_status().fault_flags & INTERLOCK_MAINS_IMBALANCE);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -419,5 +532,8 @@ int main(void)
     RUN_TEST(test_sm_persistence_restores_fault);
     RUN_TEST(test_sm_persistence_unexpected_restart_during_auto);
     RUN_TEST(test_sm_persistence_clean_start_after_idle);
+    RUN_TEST(test_sm_washing_3stage_outputs_and_doser);
+    RUN_TEST(test_sm_manual_doser_control);
+    RUN_TEST(test_sm_kws_3phase_mains_faults);
     return UNITY_END();
 }

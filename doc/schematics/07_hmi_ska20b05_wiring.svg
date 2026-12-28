@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720" width="1180" height="720" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .sec-hdr { font-size: 13.5px; font-weight: 700; fill: #1e293b; }
+      .lbl { font-size: 11.8px; font-weight: 600; fill: #1e293b; }
+      .lbl-sm { font-size: 10.4px; fill: #334155; }
+      .pin-txt { font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .warn-box { fill: #fef2f2; stroke: #ef4444; stroke-width: 1.5; rx: 8; }
+      .note-box { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; rx: 8; }
+      .w-24p { stroke: #dc2626; stroke-width: 3; fill: none; }
+      .w-24n { stroke: #1d4ed8; stroke-width: 3; fill: none; }
+      .w-5p  { stroke: #ea580c; stroke-width: 3; fill: none; }
+      .w-5n  { stroke: #1e293b; stroke-width: 3; fill: none; }
+      .w-nc  { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 5,4; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1180" height="720" class="bg"/>
+
+  <!-- Header -->
+  <text x="30" y="36" class="title">Лист 7. Схема подключения DC-DC преобразователя MEAN WELL SKA20B-05 (24 В → 5 В / 4 А) панели HMI 10.1"</text>
+  <text x="30" y="56" class="subtitle">Вход 18–36 В DC (от шины 24 В DRA-60-24 через FU2 1A и гермоввод PG7)  •  Гальваническая развязка 1500 В DC  •  Выход 5.0 В DC / 4.0 А (20 Вт) на ESP32-P4-NANO + экран 10.1-DSI-TOUCH-A</text>
+
+  <!-- ==================== LEFT PANEL: ELECTRICAL SCHEMATIC ==================== -->
+  <rect x="24" y="74" width="700" height="446" class="panel"/>
+  <text x="44" y="102" class="sec-hdr">1. Принципиальная электрическая схема включения (по даташиту MEAN WELL SKA20-SPEC)</text>
+
+  <!-- 24V Input Source Box (Cabinet X_PWR) -->
+  <rect x="44" y="140" width="136" height="190" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="112" y="162" text-anchor="middle" class="lbl">Шкаф (Плата X_PWR)</text>
+  <text x="112" y="179" text-anchor="middle" class="lbl-sm">БП DRA-60-24 (=24 В)</text>
+  <text x="112" y="196" text-anchor="middle" class="lbl-sm">через сальник PG7</text>
+
+  <!-- Fuse FU2 -->
+  <line x1="62" y1="226" x2="92" y2="226" class="w-24p"/>
+  <rect x="92" y="217" width="42" height="18" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <line x1="92" y1="226" x2="134" y2="226" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="113" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">FU2 1.0A</text>
+  <line x1="134" y1="226" x2="236" y2="226" class="w-24p"/>
+  <text x="72" y="220" font-size="11.5" font-weight="700" fill="#dc2626">+24V</text>
+
+  <!-- 0V24 line -->
+  <line x1="62" y1="286" x2="236" y2="286" class="w-24n"/>
+  <text x="72" y="280" font-size="11.5" font-weight="700" fill="#1d4ed8">0V24</text>
+
+  <!-- Green 3-pin Terminal Block XT_HMI -->
+  <rect x="202" y="206" width="34" height="132" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="219" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Клеммник 3P</text>
+  <circle cx="219" cy="226" r="5" fill="#16a34a"/>
+  <circle cx="219" cy="286" r="5" fill="#16a34a"/>
+  <circle cx="219" cy="320" r="5" fill="#94a3b8"/>
+  <text x="219" y="352" text-anchor="middle" font-size="10.5" fill="#64748b">Кл.3 = пусто</text>
+
+  <!-- Input Wires + Optional Input Filter Capacitor Cin -->
+  <line x1="236" y1="226" x2="330" y2="226" class="w-24p"/>
+  <line x1="236" y1="286" x2="330" y2="286" class="w-24n"/>
+
+  <!-- Cin Electrolytic 47uF 50V -->
+  <circle cx="274" cy="226" r="3.5" fill="#dc2626"/>
+  <circle cx="274" cy="286" r="3.5" fill="#1d4ed8"/>
+  <line x1="274" y1="226" x2="274" y2="250" stroke="#334155" stroke-width="2"/>
+  <line x1="263" y1="250" x2="285" y2="250" stroke="#0f172a" stroke-width="2.5"/>
+  <line x1="263" y1="258" x2="285" y2="258" stroke="#0f172a" stroke-width="2.5"/>
+  <line x1="274" y1="258" x2="274" y2="286" stroke="#334155" stroke-width="2"/>
+  <text x="266" y="245" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">+</text>
+  <text x="274" y="304" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">C_in 22..47 мкФ</text>
+  <text x="274" y="317" text-anchor="middle" font-size="10.5" fill="#475569">× 50 В (реком.)</text>
+
+  <!-- SKA20B-05 Black Module Block -->
+  <rect x="330" y="168" width="184" height="224" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="422" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#f8fafc">MEAN WELL</text>
+  <text x="422" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#38bdf8">SKA20B-05</text>
+  <text x="422" y="235" text-anchor="middle" font-size="11.5" fill="#cbd5e1">IN: 18–36V DC</text>
+  <text x="422" y="252" text-anchor="middle" font-size="11.5" fill="#fde047">OUT: 5V DC / 4.0A (20W)</text>
+  <line x1="422" y1="266" x2="422" y2="374" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <text x="422" y="384" text-anchor="middle" font-size="10" fill="#94a3b8">Изоляция 1500 VDC</text>
+
+  <!-- Left Pins of SKA20B-05 (1, 2, 6) -->
+  <text x="342" y="230" class="pin-txt">1  +Vin</text>
+  <text x="342" y="290" class="pin-txt">2  -Vin</text>
+  <text x="342" y="352" class="pin-txt" fill="#94a3b8">6  R.C.</text>
+  <line x1="292" y1="348" x2="330" y2="348" class="w-nc"/>
+  <text x="288" y="345" text-anchor="end" font-size="11" font-weight="700" fill="#b91c1c">НЕ ПОДКЛЮЧАТЬ!</text>
+  <text x="288" y="359" text-anchor="end" font-size="10.5" fill="#64748b">(Open = ВКЛ)</text>
+
+  <!-- Right Pins of SKA20B-05 (3, 4, 5) -->
+  <text x="502" y="214" text-anchor="end" class="pin-txt" fill="#fdba74">3  +Vout</text>
+  <text x="502" y="282" text-anchor="end" class="pin-txt" fill="#94a3b8">4  Trim</text>
+  <text x="502" y="352" text-anchor="end" class="pin-txt">5  -Vout</text>
+
+  <!-- Output Wires + Cout (47uF + 0.1uF per datasheet ripple spec) -->
+  <line x1="514" y1="210" x2="594" y2="210" class="w-5p"/>
+  <line x1="514" y1="278" x2="554" y2="278" class="w-nc"/>
+  <text x="556" y="274" font-size="9.5" font-weight="700" fill="#b91c1c">NC (= 5.00В)</text>
+  <line x1="514" y1="348" x2="594" y2="348" class="w-5n"/>
+
+  <!-- Cout 47uF + 0.1uF -->
+  <circle cx="548" cy="210" r="3.5" fill="#ea580c"/>
+  <circle cx="548" cy="348" r="3.5" fill="#1e293b"/>
+  <line x1="548" y1="210" x2="548" y2="298" stroke="#334155" stroke-width="1.8"/>
+  <line x1="538" y1="298" x2="558" y2="298" stroke="#0f172a" stroke-width="2.3"/>
+  <line x1="538" y1="305" x2="558" y2="305" stroke="#0f172a" stroke-width="2.3"/>
+  <line x1="548" y1="305" x2="548" y2="348" stroke="#334155" stroke-width="1.8"/>
+  <text x="554" y="322" font-size="9.5" fill="#334155">47мкФ</text>
+  <text x="554" y="335" font-size="9" fill="#64748b">(≤1000мкФ)</text>
+
+  <!-- ESP32-P4-NANO + 10.1" DSI LCD Load Box -->
+  <rect x="594" y="156" width="116" height="246" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="652" y="178" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">ESP32-P4-NANO</text>
+  <text x="652" y="194" text-anchor="middle" font-size="11" fill="#047857">Правая гребёнка</text>
+  <circle cx="606" cy="210" r="4.5" fill="#ea580c"/>
+  <text x="616" y="214" font-size="12" font-weight="700" fill="#c2410c">5V (пин 1 вн.)</text>
+  <circle cx="606" cy="348" r="4.5" fill="#1e293b"/>
+  <text x="616" y="352" font-size="12" font-weight="700" fill="#1e293b">GND (пин 3 вн.)</text>
+  <line x1="606" y1="372" x2="698" y2="372" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="652" y="388" text-anchor="middle" font-size="10.5" fill="#065f46">+ Экран 10.1" DSI</text>
+  <text x="652" y="400" text-anchor="middle" font-size="10" fill="#047857">(левая гребёнка 5V/GND)</text>
+
+  <!-- Bottom Notes inside Left Panel -->
+  <rect x="44" y="424" width="660" height="80" class="warn-box"/>
+  <text x="60" y="446" font-size="13" font-weight="700" fill="#991b1b">Критические правила по даташиту MEAN WELL SKA20-SPEC:</text>
+  <text x="60" y="466" class="lbl-sm">• Вывод 6 (R.C.) оставьте СВОБОДНЫМ (Open = модуль ВКЛЮЧЁН). Замыкание R.C. на -Vin выключает выход 5 В!</text>
+  <text x="60" y="484" class="lbl-sm">• Вывод 4 (Trim) оставьте СВОБОДНЫМ (= ровно 5.00 В ±2%). Суммарная ёмкость на выходе 5 В не должна превышать 1000 мкФ.</text>
+  <text x="60" y="501" class="lbl-sm">• Перед подключением к гребёнке ESP32-P4-NANO обязательно проверьте мультиметром полярность и напряжение 5.0 В на выходе.</text>
+
+  <!-- ==================== RIGHT PANEL: PERFBOARD TOP vs SOLDER VIEW ==================== -->
+  <rect x="742" y="74" width="414" height="622" class="panel"/>
+  <text x="762" y="102" class="sec-hdr">2. Расположение выводов на вашей макетке 30×70 мм</text>
+  <text x="762" y="121" class="lbl-sm" fill="#b91c1c">Внимание: при перевороте платы для пайки лево и право меняются!</text>
+
+  <!-- VIEW A: TOP VIEW (AS ON USER'S PHOTO) -->
+  <text x="850" y="150" text-anchor="middle" class="lbl">А) ВИД СВЕРХУ (как на фото)</text>
+  <rect x="776" y="162" width="148" height="310" rx="6" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+  <!-- Corner holes -->
+  <circle cx="788" cy="174" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <circle cx="912" cy="174" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <circle cx="788" cy="460" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <circle cx="912" cy="460" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+
+  <!-- SKA20B-05 body on Top View -->
+  <rect x="788" y="186" width="124" height="214" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <text x="850" y="288" text-anchor="middle" font-size="13" font-weight="700" fill="#38bdf8">SKA20B-05</text>
+  <text x="850" y="306" text-anchor="middle" font-size="11" fill="#cbd5e1">(этикетка сверху)</text>
+
+  <!-- Top pins (Top View: Left=-Vout, Mid=Trim, Right=+Vout) -->
+  <circle cx="806" cy="204" r="6" fill="#334155" stroke="#ffffff" stroke-width="2"/>
+  <text x="806" y="224" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">5:-Vo</text>
+  <circle cx="850" cy="204" r="6" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+  <text x="850" y="224" text-anchor="middle" font-size="10.5" fill="#94a3b8">4:Trim</text>
+  <circle cx="894" cy="204" r="6" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+  <text x="894" y="224" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fdba74">3:+Vo</text>
+
+  <!-- Bottom pins (Top View: Left=R.C, Mid=-Vin, Right=+Vin) -->
+  <circle cx="806" cy="380" r="6" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+  <text x="806" y="366" text-anchor="middle" font-size="10.5" fill="#94a3b8">6:R.C</text>
+  <circle cx="842" cy="380" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+  <text x="842" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#93c5fd">2:-Vin</text>
+  <circle cx="874" cy="380" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <text x="874" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fca5a5">1:+Vin</text>
+
+  <!-- Green Terminal Block (Top View bottom-left) -->
+  <rect x="782" y="404" width="82" height="52" rx="3" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+  <rect x="788" y="456" width="20" height="8" fill="#f97316"/>
+  <rect x="813" y="456" width="20" height="8" fill="#f97316"/>
+  <rect x="838" y="456" width="20" height="8" fill="#f97316"/>
+  <text x="823" y="434" text-anchor="middle" font-size="10.5" font-weight="700" fill="#052e16">Клеммник 24В</text>
+  <!-- Optional Cin circle bottom-right -->
+  <circle cx="892" cy="428" r="14" fill="#1e293b" stroke="#fde047" stroke-width="1.5"/>
+  <text x="892" y="432" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fde047">C_in</text>
+
+  <!-- VIEW B: BOTTOM SOLDER VIEW (FLIPPED LEFT-TO-RIGHT!) -->
+  <text x="1052" y="150" text-anchor="middle" class="lbl" fill="#0f172a">Б) ВИД СНИЗУ (пайка дорожек!)</text>
+  <rect x="978" y="162" width="148" height="310" rx="6" fill="#0369a1" stroke="#075985" stroke-width="2"/>
+  <circle cx="990" cy="174" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <circle cx="1114" cy="174" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <circle cx="990" cy="460" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <circle cx="1114" cy="460" r="5" fill="#f8fafc" stroke="#cbd5e1"/>
+
+  <!-- Dashed outline of SKA20B-05 underneath -->
+  <rect x="990" y="186" width="124" height="214" rx="5" fill="none" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+  <!-- Solder-side top pins (MIRRORED: Left=+Vout, Mid=Trim, Right=-Vout) -->
+  <circle cx="1008" cy="204" r="6.5" fill="#ea580c" stroke="#fde047" stroke-width="2"/>
+  <text x="1008" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fde047">3:+5V</text>
+  <line x1="1008" y1="204" x2="1008" y2="174" stroke="#fde047" stroke-width="3.5"/>
+  <text x="1008" y="159" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c"></text>
+
+  <circle cx="1052" cy="204" r="6" fill="#075985" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="1052" y="226" text-anchor="middle" font-size="10" fill="#cbd5e1">4:NC</text>
+
+  <circle cx="1096" cy="204" r="6.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="1096" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">5:GND</text>
+  <line x1="1096" y1="204" x2="1096" y2="174" stroke="#e2e8f0" stroke-width="3.5"/>
+
+  <!-- Solder-side bottom pins (MIRRORED: Left=+Vin, Mid=-Vin, Right=R.C) -->
+  <circle cx="1030" cy="380" r="6.5" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+  <text x="1026" y="365" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fecaca">1:+Vin</text>
+
+  <circle cx="1062" cy="380" r="6.5" fill="#1d4ed8" stroke="#bae6fd" stroke-width="2"/>
+  <text x="1062" y="365" text-anchor="middle" font-size="10.5" font-weight="700" fill="#bfdbfe">2:-Vin</text>
+
+  <circle cx="1098" cy="380" r="6" fill="#075985" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="1098" y="365" text-anchor="middle" font-size="10" fill="#cbd5e1">6:NC</text>
+
+  <!-- Solder-side Terminal Block pins (bottom-right when flipped!) -->
+  <rect x="1040" y="404" width="82" height="48" rx="3" fill="none" stroke="#86efac" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <circle cx="1055" cy="430" r="5" fill="#dc2626" stroke="#fde047" stroke-width="1.8"/>
+  <circle cx="1081" cy="430" r="5" fill="#1d4ed8" stroke="#bae6fd" stroke-width="1.8"/>
+  <circle cx="1107" cy="430" r="5" fill="#075985" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Solder jumpers on bottom view -->
+  <polyline points="1055,430 1030,430 1030,380" fill="none" stroke="#fca5a5" stroke-width="3.5"/>
+  <polyline points="1081,430 1062,408 1062,380" fill="none" stroke="#93c5fd" stroke-width="3.5"/>
+
+  <!-- Cin pads on solder side (bottom-left when flipped) -->
+  <circle cx="1010" cy="418" r="4" fill="#dc2626"/>
+  <circle cx="1010" cy="438" r="4" fill="#1d4ed8"/>
+  <line x1="1010" y1="418" x2="1030" y2="418" stroke="#fca5a5" stroke-width="2.5"/>
+  <polyline points="1010,438 1062,438 1062,408" fill="none" stroke="#93c5fd" stroke-width="2.5"/>
+  <text x="1002" y="454" font-size="9.5" fill="#fde047">C_in (+ / -)</text>
+
+  <!-- Right Panel Legend -->
+  <rect x="756" y="492" width="386" height="186" class="note-box"/>
+  <text x="768" y="514" font-size="12" font-weight="700" fill="#1e3a8a">Пошаговая распайка перемычек снизу (Вид Б):</text>
+  <text x="768" y="535" class="lbl-sm">1. Левая клемма (+24V) → пин 1 (+Vin) + «+» C_in.</text>
+  <text x="768" y="555" class="lbl-sm">2. Средняя клемма (0V24) → пин 2 (-Vin) + «−» C_in.</text>
+  <text x="768" y="575" class="lbl-sm">3. Правая клемма и пин 6 (R.C.) — ПУСТЫЕ (не паять!).</text>
+  <text x="768" y="595" class="lbl-sm">4. Сверху слева (Вид Б): пин 3 (+Vout) → красный +5 В.</text>
+  <text x="768" y="615" class="lbl-sm">5. Сверху справа (Вид Б): пин 5 (-Vout) → чёрный GND.</text>
+  <text x="768" y="635" class="lbl-sm">6. Пин 4 (Trim) по центру сверху — ПУСТОЙ (не паять!).</text>
+  <text x="768" y="658" font-size="10.2" font-weight="700" fill="#065f46">→ Правая гребёнка P4-NANO: верх. внутр. = 5V, ниже = GND.</text>
+
+  <!-- ==================== BOTTOM LEFT: ESP32-P4-NANO HEADER PIN CALLOUT ==================== -->
+  <rect x="24" y="534" width="700" height="162" class="panel"/>
+  <text x="40" y="560" class="sec-hdr">3. Подключение +5 В и GND к гребёнке ESP32-P4-NANO (вид со стороны разъёмов)</text>
+  <text x="40" y="583" class="lbl-sm">• Правая двухрядная гребёнка 2×13 (ближайшая к лотку DC-DC), верхний угол у кнопки RESET1:</text>
+  <text x="48" y="604" font-size="11.0" font-weight="700" fill="#c2410c">— Верхний ВНУТРЕННИЙ штырь (ближе к центру платы и RESET1) = 5V ← +Vout (пин 3 SKA20B-05)</text>
+  <text x="48" y="625" font-size="11.0" font-weight="700" fill="#1e293b">— Второй сверху внутренний (или наружный) штырь = GND ← -Vout (пин 5 SKA20B-05)</text>
+  <text x="40" y="648" class="lbl-sm" fill="#991b1b">• Внимание: самый верхний НАРУЖНЫЙ угловой штырь — это ESP_LDO_VO4 (НЕ 5V и НЕ GND, не подключать!).</text>
+  <text x="40" y="669" class="lbl-sm">• На левой гребёнке 2×13 (где подключён экран) два верхних внутренних штыря — 5V, третий — GND.</text>
+</svg>

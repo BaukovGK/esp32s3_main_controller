@@ -160,6 +160,46 @@ void test_ai_moving_average_smooths(void)
     TEST_ASSERT_FLOAT_WITHIN(0.05f, 4.5f, analog_input_get_value(AI_CH_P1));
 }
 
+/* 10. Диагностика токовых петель мА (Мастер ПНЛ):
+ *     raw_ma вычисляется для всех 8 каналов (включая резервные AI6..AI8 и аварийные обрыв/КЗ),
+ *     а при offline модуля сбрасывается в 0.0 мА. */
+void test_ai_raw_ma_active_and_spare_channels(void)
+{
+    uint16_t raw[CID_AI_REG_COUNT] = {
+        500,    /* AI1 (P1): 0.50 мА (обрыв < 3.5 мА, но raw_ma доступен для диагностики) */
+        4000,   /* AI2 (P2): 4.00 мА */
+        12000,  /* AI3 (P3): 12.00 мА */
+        21500,  /* AI4 (P4): 21.50 мА (КЗ > 20.5 мА, но raw_ma доступен) */
+        10000,  /* AI5 (T):  10.00 мА */
+        4050,   /* AI6 (резерв): 4.05 мА */
+        19950,  /* AI7 (резерв): 19.95 мА */
+        0       /* AI8 (резерв): 0.00 мА */
+    };
+    mock_mb_set_ai(raw, CID_AI_REG_COUNT);
+    analog_input_update();
+
+    ai_data_t data;
+    analog_input_get_data(&data);
+    TEST_ASSERT_TRUE(data.device_online);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.50f,  data.channels[0].raw_ma);
+    TEST_ASSERT_TRUE(data.channels[0].fault);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 4.00f,  data.channels[1].raw_ma);
+    TEST_ASSERT_FALSE(data.channels[1].fault);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 21.50f, data.channels[3].raw_ma);
+    TEST_ASSERT_TRUE(data.channels[3].fault);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 4.05f,  data.channels[5].raw_ma);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 19.95f, data.channels[6].raw_ma);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.00f,  data.channels[7].raw_ma);
+
+    /* При потере связи с Waveshare AI raw_ma зануляется */
+    mock_mb_set_online(MB_ADDR_WAVESHARE_AI, false);
+    analog_input_update();
+    analog_input_get_data(&data);
+    TEST_ASSERT_FALSE(data.device_online);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, data.channels[1].raw_ma);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, data.channels[5].raw_ma);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -172,5 +212,6 @@ int main(void)
     RUN_TEST(test_ai_fault_short_threshold_boundary);
     RUN_TEST(test_ai_offline_invalidates_all);
     RUN_TEST(test_ai_moving_average_smooths);
+    RUN_TEST(test_ai_raw_ma_active_and_spare_channels);
     return UNITY_END();
 }

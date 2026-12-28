@@ -31,8 +31,9 @@ typedef struct {
     float t_overshoot_C;    /* Аварийная температура, °C (по умолч. 45.0) */
     float hysteresis_C;     /* Гистерезис ТЭНа, °C (по умолч. 2.0) */
     int32_t heat_timeout_min;  /* Таймаут фазы нагрева, мин (по умолч. 30) */
-    int32_t supply_time_min;   /* Длительность фазы подачи, мин (по умолч. 20) */
-    int32_t drain_time_min;    /* Длительность фазы дренажа, мин (по умолч. 5) */
+    int32_t supply_time_min;   /* Длительность фазы подачи до мембран, мин (по умолч. 20) */
+    int32_t drain_time_min;    /* Длительность фазы промывки и вывода в отхожую ёмкость, мин (по умолч. 5) */
+    int32_t doser_time_s;      /* Длительность подачи порции реагента дозатором RO5 на 1-й стадии, сек (по умолч. 60, 0=выкл) */
 } config_washing_t;
 
 typedef struct {
@@ -62,17 +63,14 @@ typedef struct {
     char password[32];
 } config_web_auth_t;
 
-/* Phase-5: пороги защиты на основе данных KWS-306L.
- * Используются state_machine.update_auto для генерации интерлоков
- * NO_CURRENT / OVERTEMP / VOLTAGE_OOR. */
+/* Пороги защиты на основе вводного трёхфазного счётчика KWS-306L (Slave 20):
+ * контроль наличия и допустимого уровня фазных напряжений L1/L2/L3,
+ * перекоса фаз и температуры клеммника счётчика. */
 typedef struct {
-    float    current_min_A;          /* default 0.1 — порог «насос работает» (А, ниже = нет тока) */
-    int32_t  current_check_delay_ms; /* default 5000 — выждать после старта насоса перед проверкой тока */
-    float    temp_max_C;             /* default 80.0 — макс. допустимая T корпуса двигателя (°C) */
-    float    voltage_lp_min_V;       /* default 200.0 — мин. напряжение НД (1ф) */
-    float    voltage_lp_max_V;       /* default 250.0 — макс. напряжение НД (1ф) */
-    float    voltage_hp_min_V;       /* default 198.0 — ВД (3ф фазное, 380V/√3 = 219.4 ± 10%) */
-    float    voltage_hp_max_V;       /* default 242.0 */
+    float voltage_min_V;     /* default 190.0 — мин. фазное напряжение L1/L2/L3, В */
+    float voltage_max_V;     /* default 255.0 — макс. фазное напряжение L1/L2/L3, В */
+    float max_imbalance_V;   /* default 30.0  — макс. перекос между фазами max(U)-min(U), В */
+    float temp_max_C;        /* default 80.0  — макс. допустимая T клеммника счётчика, °C */
 } config_kws_t;
 
 typedef struct {

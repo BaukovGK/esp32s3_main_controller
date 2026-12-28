@@ -142,15 +142,17 @@ void process_task(void *arg)
         conductivity_update();
         power_meter_update();  /* Phase-5: KWS-306L (НД/ВД) */
 
-        /* 2. Обновление конечного автомата (вызывает interlocks_check внутри) */
-        state_machine_update();
-
-        /* 3. Обновление дозатора.
-         * TODO: дозировать промывочный реагент в WASHING — см. README.md.
-         * Сейчас дозатор работает только в AUTO_RUNNING. */
-        sm_status_t st = state_machine_get_status();
-        bool auto_running = (st.state == SM_AUTO && st.auto_sub == AUTO_RUNNING);
+        /* 2. Циклический дозатор антискаланта в AUTO_RUNNING обновляем ПЕРЕД
+         * state_machine_update(), чтобы при выходе из AUTO в WASHING или MANUAL
+         * сброс s_state -> DOSER_OFF не затёр ручное/промывочное включение RO5. */
+        sm_status_t st_prev = state_machine_get_status();
+        bool auto_running = (st_prev.state == SM_AUTO && st_prev.auto_sub == AUTO_RUNNING);
         doser_update(auto_running);
+
+        /* 3. Обновление конечного автомата (вызывает interlocks_check внутри
+         * и управляет RO5 в режимах WASHING и MANUAL) */
+        state_machine_update();
+        sm_status_t st = state_machine_get_status();
 
         /* 4. Обновление телеметрии */
         telemetry_update();
@@ -189,17 +191,9 @@ void process_task(void *arg)
                 s_mb_online_prev[i] = online;
             }
 
-            /* Phase-5: отдельная защита потери связи с KWS-306L.
-             * Любой из двух offline → потеря защит насосов (NO_CURRENT/OVERTEMP/V_OOR
-             * не сработают, т.к. геттеры дают NaN при offline).
-             * value = адрес проблемного slave (20 / 21); если оба — раздельные алармы
-             * не дедуплицируются (общий код), value сохранит первый. */
-            bool lp_on = power_meter_is_online(PUMP_LP);
-            bool hp_on = power_meter_is_online(PUMP_HP);
-            if (!lp_on || !hp_on) {
-                float v = !lp_on ? (float)MB_ADDR_KWS_PUMP_LP
-                                 : (float)MB_ADDR_KWS_PUMP_HP;
-                alarm_raise(ALARM_KWS_OFFLINE, ALARM_CAT_WARNING, v);
+            /* Вводной трёхфазный счётчик KWS-306L (slave 20): предупреждение при обрыве RS-485 */
+            if (!power_meter_is_online()) {
+                alarm_raise(ALARM_KWS_OFFLINE, ALARM_CAT_WARNING, (float)MB_ADDR_KWS_MAINS);
             } else {
                 alarm_clear(ALARM_KWS_OFFLINE);
             }

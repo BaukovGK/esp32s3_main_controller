@@ -40,6 +40,9 @@ void mqtt_app_request_sync(void);
 /** Запросить немедленную публикацию retained config snapshots из MQTT task. */
 void mqtt_app_request_config_publish(void);
 
+/** Запросить немедленную публикацию статуса OTA (ro_plant/status/ota) из MQTT task. */
+void mqtt_app_request_ota_publish(void);
+
 /**
  * @brief Перезапуск клиента с новыми настройками
  */

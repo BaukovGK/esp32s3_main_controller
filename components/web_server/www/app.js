@@ -4,12 +4,15 @@ let timer = null;
 let manualMask = 0;
 
 const DI_NAMES = ['Источ.','Промбак','Пром.полн','Перм.полн','E-STOP','Нас.1','Нас.2','Нас.3'];
-const DO_NAMES = ['Нас.под.','Нас.1ст.','Нас.2ст.','ТЭН','Дозатор','','',''];
+const DO_NAMES = ['RO1 Нас.под./мойки','RO2 Нас.1ст.','RO3 Нас.2ст.','RO4 ТЭН','RO5 Дозатор','RO6 Рез.','RO7 Рез.','RO8 Рез.'];
 const ILK_NAMES = [
   'Аварийный стоп','Источник пуст','Промбак пуст',
   'P1 высокое','P3 высокое','P4 высокое',
   'Перегрев','dP фильтра',
-  'Таймаут нас.1','Таймаут нас.2','Таймаут нас.3'
+  'Таймаут нас.1','Таймаут нас.2','Таймаут нас.3',
+  'Обрыв датч. P1','Обрыв датч. P3','Обрыв датч. P4','Обрыв датч. T',
+  'Рестарт в работе','Таймаут шага АВТО',
+  'U сети L1/L2/L3','Перекос фаз','Перегрев KWS-306L'
 ];
 const STATE_CLS = {IDLE:'st-idle',AUTO:'st-auto',WASHING:'st-washing',MANUAL:'st-manual',FAULT:'st-fault'};
 
@@ -45,12 +48,28 @@ function update(d){
   fe.textContent=d.fault_flags||'Нет';
   if(d.fault_flags) fe.style.color='var(--err)'; else fe.style.color='';
 
+  /* Кнопка подтверждения переключения кранов в ПРОМЫВКЕ */
+  const wb=$('btn-wash-ok');
+  if(wb){
+    const waitWash=(d.state==='WASHING'&&d.wash_sub&&d.wash_sub.indexOf('WAIT_')===0);
+    wb.style.display=waitWash?'':'none';
+  }
+
+  /* Сетевое имя и IP в шапке */
+  if($('v-net')){
+    $('v-net').textContent=(d.ip?('['+d.ip+' / '+(d.mdns||'ro-plant.local')+']'):'');
+  }
+
   /* Аналоговые */
   renderAnalog(d.analog||[]);
+  renderCommMa(d.ai_ma||[]);
+  renderCommDi(d.di||0);
   /* Расход */
   renderFlow(d.flow||[]);
   /* Кондуктометры */
   renderCond(d.cond||[]);
+  /* Электросеть 3 фазы */
+  renderPower(d.power||{});
   /* Телеметрия */
   renderTelem(d.telemetry||{});
   /* DI/DO */
@@ -86,9 +105,118 @@ function renderAnalog(arr){
   arr.forEach(a=>{
     const c=document.createElement('div');
     c.className='card'+(a.fault?' fault':'');
-    c.innerHTML='<label>'+a.name+'</label><span class="val">'+v(a.value)+'</span><span class="unit">'+a.unit+'</span>';
+    const maTxt=(a.ma!==null&&a.ma!==undefined)?('<span class="sub">'+Number(a.ma).toFixed(2)+' мА</span>'):'';
+    c.innerHTML='<label>'+a.name+'</label><span class="val">'+v(a.value)+'</span><span class="unit">'+a.unit+'</span>'+maTxt;
     g.appendChild(c);
   });
+}
+
+const AI_CH_LABELS=['AI1 (P1 0..6 бар)','AI2 (P2 0..6 бар)','AI3 (P3 0..40 бар)','AI4 (P4 0..10 бар)','AI5 (T 0..100°C)','AI6 (резерв)','AI7 (резерв)','AI8 (резерв)'];
+function renderCommMa(maArr){
+  const g=$('g-comm-ma');
+  if(!g) return;
+  g.innerHTML='';
+  for(let i=0;i<8;i++){
+    const ma=(i<maArr.length)?maArr[i]:null;
+    const active=(i<5);
+    let st='Модуль AI offline', cls=active?' fault':'';
+    if(ma!==null&&ma!==undefined){
+      if(ma<0.5){st=active?'ОБРЫВ / нет +24В':'Свободен (0 мА)'; cls=active?' fault':'';}
+      else if(ma<3.5){st='Ниже 3.5 мА (авария)'; cls=' fault';}
+      else if(ma<=20.5){st='Норма петли 4–20 мА'; cls='';}
+      else {st='КЗ линии (>20.5 мА)!'; cls=' fault';}
+    }
+    const c=document.createElement('div');
+    c.className='card'+cls;
+    c.innerHTML='<label>'+AI_CH_LABELS[i]+'</label><span class="val">'+(ma===null||ma===undefined?'---':Number(ma).toFixed(2)+' мА')+'</span><span class="sub">'+st+'</span>';
+    g.appendChild(c);
+  }
+}
+
+const DI_COMM_META=[
+  ['DI1: Уровень исходной','NC',true,'Вода есть (замкнут)','ПУСТО / нет перемычки XT4:1'],
+  ['DI2: Уровень промбака','NC',true,'Вода есть (замкнут)','ПУСТО / нет перемычки XT4:2'],
+  ['DI3: Промбак полон','NO',false,'Бак ПОЛОН','Норма (не полон)'],
+  ['DI4: Бак пермеата полон','NO',false,'Бак ПОЛОН','Норма (не полон)'],
+  ['DI5: Грибок E-STOP','NC',true,'НОРМА (цепь замкнута)','АВАРИЙНЫЙ СТОП! Проверьте XT4:5'],
+  ['DI6: Контактор насоса 1','NO',false,'Включён (замкнут)','Выключен'],
+  ['DI7: Контактор насоса 2','NO',false,'Включён (замкнут)','Выключен'],
+  ['DI8: Контактор насоса 3','NO',false,'Включён (замкнут)','Выключен']
+];
+function renderCommDi(diMask){
+  const g=$('g-comm-di');
+  if(!g) return;
+  g.innerHTML='';
+  DI_COMM_META.forEach(([title,type,needClosed,txt1,txt0],idx)=>{
+    const bit=(diMask>>idx)&1;
+    const warn=(needClosed&&!bit);
+    const c=document.createElement('div');
+    c.className='card'+(warn?' fault':'');
+    c.innerHTML='<label>'+title+' ['+type+']</label><span class="val" style="font-size:14px">'+(bit?'1 (ЗАМКН.)':'0 (РАЗОМКН.)')+'</span><span class="sub">'+(bit?txt1:txt0)+'</span>';
+    g.appendChild(c);
+  });
+}
+
+async function commScanRs485(){
+  const msg=$('comm-rs485-msg'), grid=$('g-comm-rs485');
+  msg.textContent='Сканирование шины RS-485 (9600 8N2)... подождите ~2–3 с';
+  grid.innerHTML='';
+  try{
+    const r=await fetch('/api/v1/commissioning/rs485/scan',{method:'POST'});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'ошибка');return;}
+    msg.textContent='Сканирование завершено:';
+    (d.devices||[]).forEach(dev=>{
+      const row=document.createElement('div');
+      const cat=dev.warning?'cat-WARNING':(dev.online?'cat-INFO':(dev.addr===5?'cat-INFO':'cat-ALARM'));
+      row.className='alarm-item '+cat;
+      row.innerHTML='<span class="alarm-cat">Addr '+dev.addr+'</span>'
+        +'<span><b>'+dev.detected+'</b> — '+dev.hint+'</span>';
+      grid.appendChild(row);
+    });
+  }catch(e){msg.textContent='Ошибка связи с контроллером';}
+}
+
+async function commAssignKws(){
+  if(!confirm('Перепрограммировать новый счётчик KWS-306L с заводского адреса 1 на рабочий адрес 20 (9600 бод)?\nУбедитесь, что клемма A+ модуля Waveshare AI временно отсоединена.')) return;
+  const msg=$('comm-rs485-msg');
+  msg.textContent='Запись регистра 0x000C = 0x0214 в KWS-306L...';
+  try{
+    const r=await fetch('/api/v1/commissioning/kws/assign',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"from_addr":1,"to_addr":20}'});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'ошибка');alert(d.error||'Ошибка');return;}
+    msg.textContent='Успешно! KWS-306L отвечает на адресе '+d.to_addr+(d.verified?(' (Ua='+v(d.ua)+'В, Ub='+v(d.ub)+'В, Uc='+v(d.uc)+'В)'):'')+'. Теперь подключите обратно провод A+ модуля Waveshare AI.';
+  }catch(e){msg.textContent='Ошибка связи';}
+}
+
+async function commVerifyAll(){
+  const msg=$('comm-rs485-msg');
+  msg.textContent='Перевод Waveshare AI в режим 4–20 мА и проверка всех 5 приборов...';
+  try{
+    const r=await fetch('/api/v1/commissioning/verify',{method:'POST'});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'ошибка');return;}
+    msg.textContent=(d.all_passed?'✅ ':'⚠️ ')+(d.message||'Готово');
+    pollDiag();
+  }catch(e){msg.textContent='Ошибка связи';}
+}
+
+async function commPulseDo(ch){
+  const msg=$('comm-pulse-msg');
+  msg.textContent='Тестовый импульс на RO'+ch+'...';
+  try{
+    const r=await fetch('/api/v1/commissioning/pulse_do',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:ch,duration_ms:1200})});
+    const d=await r.json();
+    if(!d.ok){msg.textContent='Отказ: '+(d.error||'переключите в РУЧНОЙ режим');return;}
+    if(d.feedback_di>0){
+      msg.textContent=d.confirmed
+        ?('✅ RO'+ch+' -> контактор DI'+d.feedback_di+' замкнулся за '+d.latency_ms+' мс (цепь исправна)')
+        :('⚠️ RO'+ch+' сработало, но контакт обратной связи DI'+d.feedback_di+' НЕ замкнулся за 1200 мс!');
+    } else {
+      msg.textContent='✅ Импульс RO'+ch+' выполнен (1.2 с, реле отключено)';
+    }
+    poll();
+  }catch(e){msg.textContent='Ошибка связи';}
 }
 
 function renderFlow(arr){
@@ -110,6 +238,38 @@ function renderCond(arr){
     d.className='card'+(c.ok?'':' fault');
     d.innerHTML='<label>'+c.name+'</label><span class="val">'+v(c.value)+'</span><span class="unit">мкСм/см</span><span class="sub">T='+v(c.temp)+' °C</span>';
     g.appendChild(d);
+  });
+}
+
+function renderPower(p){
+  const g=$('g-power');
+  if(!g) return;
+  g.innerHTML='';
+  const off=!p.online;
+  const phases=[
+    ['Фаза L1 (A)',p.ua,p.ia,p.pa,p.ea],
+    ['Фаза L2 (B)',p.ub,p.ib,p.pb,p.eb],
+    ['Фаза L3 (C)',p.uc,p.ic,p.pc,p.ec]
+  ];
+  phases.forEach(([lbl,u,i,pw,en])=>{
+    const c=document.createElement('div');
+    c.className='card'+(off?' fault':'');
+    const iaStr=(i===null||i===undefined)?'---':Number(i).toFixed(3);
+    c.innerHTML='<label>'+lbl+'</label><span class="val">'+v(u)+' В</span>'
+      +'<span class="unit">'+iaStr+' А · '+v(pw)+' Вт</span>'
+      +'<span class="sub">E='+v(en)+' кВт·ч</span>';
+    g.appendChild(c);
+  });
+  const tot=[
+    ['P суммарная',p.p_total,'Вт','cos φ='+v(p.pf)],
+    ['Энергия установки',p.energy_total,'кВт·ч',off?'KWS OFFLINE':'Учёт активен'],
+    ['Сеть / Счётчик',p.freq,'Гц','T='+v(p.temp)+' °C']
+  ];
+  tot.forEach(([lbl,val,u,sub])=>{
+    const c=document.createElement('div');
+    c.className='card'+(off?' fault':'');
+    c.innerHTML='<label>'+lbl+'</label><span class="val">'+v(val)+'</span><span class="unit">'+u+'</span><span class="sub">'+sub+'</span>';
+    g.appendChild(c);
   });
 }
 
@@ -160,7 +320,7 @@ function renderIlk(ilk){
 function renderManual(){
   const g=$('g-manual');
   g.innerHTML='';
-  for(let i=0;i<8;i++){
+  for(let i=0;i<5;i++){
     const on=(manualMask>>i)&1;
     const d=document.createElement('div');
     d.className='manual-item';
@@ -240,11 +400,10 @@ function renderDiag(d){
       items.push(['Стек '+name,val+' Б','']);
     }
   }
-  /* Modbus */
-  if(d.modbus){
-    const addrs=['Sl.1','Sl.2','Sl.10','Sl.11'];
-    d.modbus.online.forEach((on,i)=>{
-      items.push(['MB '+addrs[i],(on?'OK':'OFFLINE')+(d.modbus.errors[i]?' ('+d.modbus.errors[i]+' ош.)':''),'']);
+  /* Modbus (массив объектов {addr, errors, online}) */
+  if(Array.isArray(d.modbus)){
+    d.modbus.forEach(m=>{
+      items.push(['MB Sl.'+m.addr,(m.online?'OK':'OFFLINE')+(m.errors?' ('+m.errors+' ош.)':''),'']);
     });
   }
   g.innerHTML='';
@@ -307,8 +466,20 @@ async function loadConfig(){
     $('c-wt').value=c.washing.target_temp_C;
     $('c-wm').value=c.washing.max_temp_C;
     $('c-wo').value=c.washing.t_overshoot_C;
+    if($('c-whys')) $('c-whys').value=c.washing.hysteresis_C;
+    if($('c-wdos')) $('c-wdos').value=c.washing.doser_time_s;
+    if($('c-wheat')) $('c-wheat').value=c.washing.heat_timeout_min;
+    if($('c-wsup')) $('c-wsup').value=c.washing.supply_time_min;
+    if($('c-wdrn')) $('c-wdrn').value=c.washing.drain_time_min;
     $('c-tconf').value=c.timeouts.pump_confirm_ms;
     $('c-tramp').value=c.timeouts.pump_ramp_ms;
+    if($('c-tstep')) $('c-tstep').value=c.timeouts.step_timeout_s;
+    if(c.kws){
+      if($('c-kvmin')) $('c-kvmin').value=c.kws.voltage_min_V;
+      if($('c-kvmax')) $('c-kvmax').value=c.kws.voltage_max_V;
+      if($('c-kvimb')) $('c-kvimb').value=c.kws.max_imbalance_V;
+      if($('c-ktmax')) $('c-ktmax').value=c.kws.temp_max_C;
+    }
     if(c.mqtt){
       $('c-mqtt-uri').value=c.mqtt.broker_uri||'';
       $('c-mqtt-user').value=c.mqtt.username||'';
@@ -330,13 +501,21 @@ async function saveCfg(section){
       body={run_time_min:+$('c-drun').value,cycle_time_min:+$('c-dcyc').value};
       break;
     case 'washing':
-      body={target_temp_C:+$('c-wt').value,max_temp_C:+$('c-wm').value,t_overshoot_C:+$('c-wo').value};
+      body={
+        target_temp_C:+$('c-wt').value,max_temp_C:+$('c-wm').value,t_overshoot_C:+$('c-wo').value,
+        hysteresis_C:+$('c-whys').value,doser_time_s:+$('c-wdos').value,
+        heat_timeout_min:+$('c-wheat').value,supply_time_min:+$('c-wsup').value,drain_time_min:+$('c-wdrn').value
+      };
       break;
     case 'timeouts':
-      body={pump_confirm_ms:+$('c-tconf').value,pump_ramp_ms:+$('c-tramp').value};
+      body={pump_confirm_ms:+$('c-tconf').value,pump_ramp_ms:+$('c-tramp').value,step_timeout_s:+$('c-tstep').value};
+      break;
+    case 'kws':
+      body={voltage_min_V:+$('c-kvmin').value,voltage_max_V:+$('c-kvmax').value,max_imbalance_V:+$('c-kvimb').value,temp_max_C:+$('c-ktmax').value};
       break;
     case 'mqtt':
-      body={broker_uri:$('c-mqtt-uri').value,username:$('c-mqtt-user').value,password:$('c-mqtt-pass').value,client_id:$('c-mqtt-id').value,publish_interval_s:+$('c-mqtt-intv').value,enabled:$('c-mqtt-en').checked?1:0};
+      body={broker_uri:$('c-mqtt-uri').value,username:$('c-mqtt-user').value,client_id:$('c-mqtt-id').value,publish_interval_s:+$('c-mqtt-intv').value,enabled:$('c-mqtt-en').checked?1:0};
+      if($('c-mqtt-pass').value!=='***') body.password=$('c-mqtt-pass').value;
       break;
   }
   try {
@@ -346,8 +525,103 @@ async function saveCfg(section){
   } catch(e){alert('Нет связи');}
 }
 
+/* OTA обновление прошивки */
+async function pollOta(){
+  try {
+    const r=await fetch('/api/v1/ota/status');
+    if(!r.ok) return;
+    const d=await r.json();
+    if($('ota-ver')) $('ota-ver').textContent=(d.version||'---')+(d.pending_verify?' (тест 10с)':'');
+    if($('ota-part')) $('ota-part').textContent=(d.partition||'---')+' → '+(d.next_partition||'---');
+    if($('ota-st')){
+      $('ota-st').textContent=d.allowed?('Готов ('+d.state+')'):(d.state!=='idle'?d.state+' '+d.progress+'%':(d.block_reason||'Заблокировано'));
+      $('ota-st').style.color=d.allowed?'var(--ok, #22c55e)':'var(--err, #ef4444)';
+    }
+    if($('btn-ota-rb')) $('btn-ota-rb').style.display=(d.rollback_available&&d.allowed)?'':'none';
+    if(d.state==='pulling'||d.state==='receiving'||d.state==='rebooting'){
+      $('ota-prog-wrap').style.display='';
+      $('ota-prog').value=d.progress||0;
+      $('ota-msg').textContent='Статус OTA: '+d.state+' ('+(d.progress||0)+'%)';
+    } else if(d.state==='error'&&d.error){
+      $('ota-prog-wrap').style.display='';
+      $('ota-msg').textContent='Ошибка OTA: '+d.error;
+    }
+  } catch(e){}
+}
+
+function uploadOtaFile(){
+  const fi=$('ota-file');
+  if(!fi||!fi.files.length){alert('Выберите файл прошивки .bin');return;}
+  const file=fi.files[0];
+  if(!confirm('Прошить контроллер файлом '+file.name+' ('+fmtBytes(file.size)+')? Установка должна быть в режиме IDLE.')) return;
+  $('ota-prog-wrap').style.display='';
+  $('ota-prog').value=0;
+  $('ota-msg').textContent='Передача прошивки...';
+  $('btn-ota-up').disabled=true;
+
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST','/api/v1/ota/upload',true);
+  xhr.setRequestHeader('Content-Type','application/octet-stream');
+  xhr.upload.onprogress=function(e){
+    if(e.lengthComputable){
+      const pct=Math.round((e.loaded*100)/e.total);
+      $('ota-prog').value=pct;
+      $('ota-msg').textContent='Загружено '+pct+'% ('+fmtBytes(e.loaded)+' / '+fmtBytes(e.total)+')';
+    }
+  };
+  xhr.onload=function(){
+    $('btn-ota-up').disabled=false;
+    let resp={};
+    try{resp=JSON.parse(xhr.responseText);}catch(e){}
+    if(xhr.status===200&&resp.ok){
+      $('ota-prog').value=100;
+      $('ota-msg').textContent='Прошивка записана в '+resp.partition+' (версия '+resp.version+'). Перезагрузка МК...';
+      setTimeout(()=>{location.reload();},6000);
+    } else {
+      $('ota-msg').textContent='Ошибка: '+(resp.error||('HTTP '+xhr.status));
+    }
+  };
+  xhr.onerror=function(){
+    $('btn-ota-up').disabled=false;
+    $('ota-msg').textContent='Ошибка сети при загрузке прошивки';
+  };
+  xhr.send(file);
+}
+
+async function pullOtaUrl(){
+  const url=($('ota-url').value||'').trim();
+  if(!url){alert('Укажите http:// URL файла .bin');return;}
+  if(!confirm('Скачать и установить прошивку с '+url+'?')) return;
+  try {
+    const r=await fetch('/api/v1/ota/pull',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d=await r.json();
+    $('ota-prog-wrap').style.display='';
+    if(d.ok){
+      $('ota-msg').textContent='Запущено фоновое скачивание прошивки...';
+      pollOta();
+    } else {
+      $('ota-msg').textContent='Ошибка: '+(d.error||'отказ');
+    }
+  } catch(e){alert('Нет связи');}
+}
+
+async function rollbackOta(){
+  if(!confirm('Выполнить откат на предыдущий раздел прошивки и перезагрузить контроллер?')) return;
+  try {
+    const r=await fetch('/api/v1/ota/rollback',{method:'POST'});
+    const d=await r.json();
+    if(d.ok){
+      alert('Контроллер перезагружается в предыдущий слот...');
+      setTimeout(()=>{location.reload();},5000);
+    } else {
+      alert(d.error||'Откат недоступен');
+    }
+  } catch(e){}
+}
+
 /* Запуск */
 loadConfig();
 start();
 pollDiag();
-diagTimer=setInterval(pollDiag,10000);
+pollOta();
+diagTimer=setInterval(()=>{pollDiag();pollOta();},5000);

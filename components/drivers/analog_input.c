@@ -27,6 +27,7 @@ static ai_ch_cfg_t s_config[AI_CHANNEL_COUNT];
 static uint16_t s_ma_buf[AI_CHANNEL_COUNT][MA_WINDOW];
 static uint8_t  s_ma_idx;
 static bool     s_ma_filled;
+static bool     s_ma_seeded;
 
 /* Параметры 4-20мА токовой петли — Waveshare Modbus RTU Analog Input 8CH (A).
  *
@@ -76,6 +77,7 @@ void analog_input_init(void)
     memset(s_ma_buf, 0, sizeof(s_ma_buf));
     s_ma_idx = 0;
     s_ma_filled = false;
+    s_ma_seeded = false;
     memset(&s_data, 0, sizeof(s_data));
 
     ESP_LOGI(TAG, "Драйвер AI инициализирован (5 каналов)");
@@ -91,13 +93,28 @@ void analog_input_update(void)
     bool online = modbus_poller_is_device_online(MB_ADDR_WAVESHARE_AI) &&
                   err_ai == ESP_OK;
 
-    /* MA-буфер — приватен для process_task (только update пишет/читает),
-     * lock не нужен. */
-    for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
-        s_ma_buf[ch][s_ma_idx] = raw[ch];
+    /* MA-буфер — приватен для process_task (только update пишет/читает).
+     * При первом валидном пакете засеваем всё окно MA_WINDOW реальным отсчётом,
+     * чтобы не разбавлять живые 4..20 мА стартовыми нулями (иначе 4000/8=500 мкА
+     * вызывало ложный обрыв датчика в первые ~1.4 с после старта). */
+    if (online) {
+        if (!s_ma_seeded) {
+            for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
+                for (int j = 0; j < MA_WINDOW; j++) {
+                    s_ma_buf[ch][j] = raw[ch];
+                }
+            }
+            s_ma_idx = 0;
+            s_ma_filled = true;
+            s_ma_seeded = true;
+        } else {
+            for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
+                s_ma_buf[ch][s_ma_idx] = raw[ch];
+            }
+            s_ma_idx = (s_ma_idx + 1) % MA_WINDOW;
+            if (s_ma_idx == 0) s_ma_filled = true;
+        }
     }
-    s_ma_idx = (s_ma_idx + 1) % MA_WINDOW;
-    if (s_ma_idx == 0) s_ma_filled = true;
 
     int count = s_ma_filled ? MA_WINDOW : (s_ma_idx > 0 ? s_ma_idx : 1);
 
@@ -108,28 +125,26 @@ void analog_input_update(void)
     snapshot.device_online = online;
 
     for (int ch = 0; ch < AI_CHANNEL_COUNT; ch++) {
-        if (!s_config[ch].enabled) {
-            snapshot.channels[ch].valid = false;
-            snapshot.channels[ch].fault = false;
-            snapshot.channels[ch].value = 0.0f;
-            snapshot.channels[ch].raw_ma = 0.0f;
-            continue;
-        }
-
-        /* Среднее арифметическое (raw в мкА) */
+        /* Среднее арифметическое (raw в мкА) считаем для всех 8 каналов,
+         * чтобы мастер пусконаладки видел живой ток мА даже на резервных AI6..AI8. */
         uint32_t sum = 0;
         for (int j = 0; j < count; j++) {
             sum += s_ma_buf[ch][j];
         }
         uint32_t avg_uA = sum / count;
+        snapshot.channels[ch].raw_ma = online ? ((float)avg_uA / 1000.0f) : 0.0f;
+
+        if (!s_config[ch].enabled) {
+            snapshot.channels[ch].valid = false;
+            snapshot.channels[ch].fault = false;
+            snapshot.channels[ch].value = 0.0f;
+            continue;
+        }
 
         /* Sensor fault: обрыв линии или КЗ */
         bool fault_break = (avg_uA < FAULT_BREAK_UA);
         bool fault_short = (avg_uA > FAULT_SHORT_UA);
         snapshot.channels[ch].fault = fault_break || fault_short;
-
-        /* raw_mA для диагностики — всегда, даже при fault */
-        snapshot.channels[ch].raw_ma = (float)avg_uA / 1000.0f;
 
         if (snapshot.channels[ch].fault) {
             /* При fault не публикуем «реальное» давление — только NaN.

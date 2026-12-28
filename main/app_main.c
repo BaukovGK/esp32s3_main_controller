@@ -16,6 +16,8 @@
 #include "esp_log.h"
 #include "esp_check.h"
 #include "esp_system.h"
+#include "esp_timer.h"
+#include "sdkconfig.h"
 
 #include "board_config.h"
 #include "hal_nvs.h"
@@ -42,8 +44,9 @@
 #include "web_server.h"
 #include "alarm_manager.h"
 #include "diagnostics.h"
+#include "ota_manager.h"
 #include "mqtt_app.h"
-#include "watchdog_task.h"
+#include "mdns.h"
 
 static const char *TAG = "app_main";
 
@@ -60,17 +63,92 @@ static const char *TAG = "app_main";
 /* Период задачи IO (debounce + E-STOP), мс */
 #define IO_TASK_CYCLE_MS    10
 
-/* Health-check: задержка перед запуском проверки (даём 2-3 цикла опроса
- * шине стабилизироваться, чтобы snapshot'ы драйверов были заполнены). */
-#define HEALTH_CHECK_DELAY_MS  5000
+/* Health-check: задержка перед запуском проверки (на 9600 8N2 даём 2 полных цикла
+ * самым медленным 3000-мс кондуктометрам СЛ21 стабилизироваться). */
+#define HEALTH_CHECK_DELAY_MS  6500
 #define HEALTH_CHECK_STACK     4096
 #define HEALTH_CHECK_PRIO      (tskIDLE_PRIORITY + 1)
 
-/* --- Ethernet event handlers --- */
+/* --- Ethernet event handlers & DHCP -> Static IP Fallback --- */
+
+static esp_netif_t *s_eth_netif = NULL;
+
+#if CONFIG_ETH_DHCP_FALLBACK_ENABLE
+ESP_EVENT_DEFINE_BASE(RO_PLC_NET_EVENT);
+enum {
+    RO_PLC_NET_EVENT_DHCP_FALLBACK_TIMEOUT = 1,
+};
+
+static esp_timer_handle_t s_dhcp_fallback_timer = NULL;
+static bool               s_eth_link_up         = false;
+static bool               s_eth_got_dhcp_ip     = false;
+static bool               s_eth_using_static_ip = false;
+static uint32_t           s_eth_link_gen        = 0;
+static volatile uint32_t  s_timer_armed_gen     = 0;
+
+static void dhcp_fallback_timer_cb(void *arg)
+{
+    (void)arg;
+    uint32_t gen = s_timer_armed_gen;
+    (void)esp_event_post(RO_PLC_NET_EVENT, RO_PLC_NET_EVENT_DHCP_FALLBACK_TIMEOUT,
+                         &gen, sizeof(gen), 0);
+}
+
+static void ro_plc_net_event_handler(void *arg, esp_event_base_t event_base,
+                                     int32_t event_id, void *event_data)
+{
+    (void)arg;
+    (void)event_base;
+    if (event_id != RO_PLC_NET_EVENT_DHCP_FALLBACK_TIMEOUT || !event_data) {
+        return;
+    }
+
+    uint32_t ev_gen = *(const uint32_t *)event_data;
+    if (!s_eth_link_up || s_eth_got_dhcp_ip || s_eth_using_static_ip ||
+        ev_gen != s_eth_link_gen || !s_eth_netif) {
+        return;
+    }
+
+    esp_err_t err = esp_netif_dhcpc_stop(s_eth_netif);
+    if (err != ESP_OK && err != ESP_ERR_ESP_NETIF_DHCP_ALREADY_STOPPED) {
+        ESP_LOGE(TAG, "esp_netif_dhcpc_stop failed: %s", esp_err_to_name(err));
+        return;
+    }
+
+    esp_netif_ip_info_t ip_info = {0};
+    if (esp_netif_str_to_ip4(CONFIG_ETH_FALLBACK_STATIC_IP, &ip_info.ip) != ESP_OK ||
+        esp_netif_str_to_ip4(CONFIG_ETH_FALLBACK_NETMASK, &ip_info.netmask) != ESP_OK ||
+        esp_netif_str_to_ip4(CONFIG_ETH_FALLBACK_GATEWAY, &ip_info.gw) != ESP_OK) {
+        ESP_LOGE(TAG, "Некорректный формат резервного статического IP");
+        return;
+    }
+
+    s_eth_using_static_ip = true;
+    err = esp_netif_set_ip_info(s_eth_netif, &ip_info);
+    if (err != ESP_OK) {
+        s_eth_using_static_ip = false;
+        ESP_LOGE(TAG, "esp_netif_set_ip_info failed: %s", esp_err_to_name(err));
+        return;
+    }
+
+    esp_netif_dns_info_t dns_info = {0};
+    dns_info.ip.type = ESP_IPADDR_TYPE_V4;
+    dns_info.ip.u_addr.ip4 = ip_info.gw;
+    (void)esp_netif_set_dns_info(s_eth_netif, ESP_NETIF_DNS_MAIN, &dns_info);
+
+    ESP_LOGW(TAG, "DHCP не ответил за %d мс -> назначен резервный статический IP %s/%s (gw %s)",
+             CONFIG_ETH_DHCP_FALLBACK_TIMEOUT_MS,
+             CONFIG_ETH_FALLBACK_STATIC_IP,
+             CONFIG_ETH_FALLBACK_NETMASK,
+             CONFIG_ETH_FALLBACK_GATEWAY);
+}
+#endif /* CONFIG_ETH_DHCP_FALLBACK_ENABLE */
 
 static void eth_event_handler(void *arg, esp_event_base_t event_base,
                               int32_t event_id, void *event_data)
 {
+    (void)arg;
+    (void)event_base;
     uint8_t mac_addr[6] = {0};
     esp_eth_handle_t eth_handle = *(esp_eth_handle_t *)event_data;
 
@@ -80,9 +158,44 @@ static void eth_event_handler(void *arg, esp_event_base_t event_base,
         ESP_LOGI(TAG, "Ethernet подключён, MAC: %02x:%02x:%02x:%02x:%02x:%02x",
                  mac_addr[0], mac_addr[1], mac_addr[2],
                  mac_addr[3], mac_addr[4], mac_addr[5]);
+#if CONFIG_ETH_DHCP_FALLBACK_ENABLE
+        s_eth_link_up = true;
+        s_eth_got_dhcp_ip = false;
+        s_eth_using_static_ip = false;
+        s_eth_link_gen++;
+        if (s_eth_netif) {
+            esp_netif_dhcp_status_t st = ESP_NETIF_DHCP_INIT;
+            if (esp_netif_dhcpc_get_status(s_eth_netif, &st) == ESP_OK &&
+                st == ESP_NETIF_DHCP_STOPPED) {
+                (void)esp_netif_dhcpc_start(s_eth_netif);
+            }
+        }
+        if (s_dhcp_fallback_timer) {
+            (void)esp_timer_stop(s_dhcp_fallback_timer);
+            s_timer_armed_gen = s_eth_link_gen;
+            (void)esp_timer_start_once(s_dhcp_fallback_timer,
+                                       (uint64_t)CONFIG_ETH_DHCP_FALLBACK_TIMEOUT_MS * 1000ULL);
+            ESP_LOGI(TAG, "Ожидание DHCP (%d мс), резервный статический IP: %s",
+                     CONFIG_ETH_DHCP_FALLBACK_TIMEOUT_MS, CONFIG_ETH_FALLBACK_STATIC_IP);
+        }
+#endif
         break;
     case ETHERNET_EVENT_DISCONNECTED:
         ESP_LOGW(TAG, "Ethernet отключён");
+#if CONFIG_ETH_DHCP_FALLBACK_ENABLE
+        s_eth_link_up = false;
+        s_eth_got_dhcp_ip = false;
+        s_eth_link_gen++;
+        if (s_dhcp_fallback_timer) {
+            (void)esp_timer_stop(s_dhcp_fallback_timer);
+        }
+        if (s_eth_using_static_ip && s_eth_netif) {
+            s_eth_using_static_ip = false;
+            /* Сбросить ip_info и вернуть клиент DHCP в INIT для следующей попытки линка */
+            (void)esp_netif_dhcpc_start(s_eth_netif);
+        }
+#endif
+        diagnostics_set_ip("");
         break;
     case ETHERNET_EVENT_START:
         ESP_LOGI(TAG, "Ethernet запущен");
@@ -98,10 +211,41 @@ static void eth_event_handler(void *arg, esp_event_base_t event_base,
 static void got_ip_event_handler(void *arg, esp_event_base_t event_base,
                                  int32_t event_id, void *event_data)
 {
+    (void)arg;
+    (void)event_base;
+    (void)event_id;
     ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
     const esp_netif_ip_info_t *ip_info = &event->ip_info;
-    ESP_LOGI(TAG, "Получен IP: " IPSTR ", маска: " IPSTR ", шлюз: " IPSTR,
-             IP2STR(&ip_info->ip), IP2STR(&ip_info->netmask), IP2STR(&ip_info->gw));
+    const char *ip_src = "DHCP";
+#if CONFIG_ETH_DHCP_FALLBACK_ENABLE
+    if (s_eth_using_static_ip) {
+        ip_src = "STATIC-FALLBACK";
+    } else {
+        s_eth_got_dhcp_ip = true;
+        if (s_dhcp_fallback_timer) {
+            (void)esp_timer_stop(s_dhcp_fallback_timer);
+        }
+    }
+#endif
+    char ip_str[20];
+    snprintf(ip_str, sizeof(ip_str), IPSTR, IP2STR(&ip_info->ip));
+    diagnostics_set_ip(ip_str);
+    mqtt_app_request_ota_publish();
+    ESP_LOGI(TAG, "Получен IP [%s]: %s (http://ro-plant.local/), маска: " IPSTR ", шлюз: " IPSTR,
+             ip_src, ip_str, IP2STR(&ip_info->netmask), IP2STR(&ip_info->gw));
+}
+
+static void init_mdns_service(void)
+{
+    esp_err_t err = mdns_init();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "mdns_init failed: %s — продолжаем без mDNS", esp_err_to_name(err));
+        return;
+    }
+    mdns_hostname_set("ro-plant");
+    mdns_instance_name_set("RO Plant PLC (ESP32-S3)");
+    mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
+    ESP_LOGI(TAG, "mDNS запущен: http://ro-plant.local/");
 }
 
 /* --- Health-check task: одноразовый старт-ап аудит Modbus-устройств --- */
@@ -114,7 +258,8 @@ static void health_check_task(void *arg)
      * NaN/zero, и КЖС-проверки бесполезны. */
     vTaskDelay(pdMS_TO_TICKS(HEALTH_CHECK_DELAY_MS));
     mb_device_check_run();
-    /* Самозавершение — это разовая операция при старте системы. */
+    /* Снимаем задачу с мониторинга стека ПЕРЕД удалением TCB (исключает UAF в diagnostics_collect) */
+    diagnostics_unregister_task(xTaskGetCurrentTaskHandle());
     vTaskDelete(NULL);
 }
 
@@ -168,9 +313,28 @@ static esp_err_t init_ethernet(void)
     if (eth_port_cnt > 0) {
         esp_netif_config_t cfg = ESP_NETIF_DEFAULT_ETH();
         esp_netif_t *eth_netif = esp_netif_new(&cfg);
+        s_eth_netif = eth_netif;
+        esp_netif_set_hostname(eth_netif, "ro-plant");
         esp_eth_netif_glue_handle_t glue = esp_eth_new_netif_glue(eth_handles[0]);
         ESP_RETURN_ON_ERROR(esp_netif_attach(eth_netif, glue), TAG, "netif attach");
     }
+
+#if CONFIG_ETH_DHCP_FALLBACK_ENABLE
+    if (!s_dhcp_fallback_timer) {
+        const esp_timer_create_args_t tmr_args = {
+            .callback = &dhcp_fallback_timer_cb,
+            .arg = NULL,
+            .dispatch_method = ESP_TIMER_TASK,
+            .name = "eth_dhcp_fb",
+        };
+        ESP_RETURN_ON_ERROR(esp_timer_create(&tmr_args, &s_dhcp_fallback_timer),
+                            TAG, "create dhcp fallback timer");
+    }
+    ESP_RETURN_ON_ERROR(
+        esp_event_handler_register(RO_PLC_NET_EVENT, RO_PLC_NET_EVENT_DHCP_FALLBACK_TIMEOUT,
+                                   &ro_plc_net_event_handler, NULL),
+        TAG, "register ro_plc_net handler");
+#endif
 
     ESP_RETURN_ON_ERROR(
         esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, &eth_event_handler, NULL),
@@ -214,6 +378,28 @@ static void log_reset_reason(void)
     }
 }
 
+/* --- Технологическая блокировка и MQTT-уведомление для OTA --- */
+static bool controller_ota_safety_check(char *reason_buf, size_t reason_len)
+{
+    sm_state_t st = state_machine_get_state();
+    /* Разрешаем OTA только в IDLE либо в FAULT при полностью обесточенных DO */
+    if (st != SM_IDLE && st != SM_FAULT) {
+        if (reason_buf && reason_len > 0) {
+            snprintf(reason_buf, reason_len,
+                     "OTA запрещено в режиме %s: остановите установку в IDLE",
+                     sm_state_name(st));
+        }
+        return false;
+    }
+    return true;
+}
+
+static void controller_ota_notify_cb(const ota_status_t *status)
+{
+    (void)status;
+    mqtt_app_request_ota_publish();
+}
+
 void app_main(void)
 {
     ESP_LOGI(TAG, "=== Контроллер обратного осмоса ===");
@@ -244,8 +430,9 @@ void app_main(void)
         ESP_LOGW(TAG, "hal_rgb_init failed — продолжаем без RGB-индикации");
     }
 
-    /* 5. Ethernet W5500 */
+    /* 5. Ethernet W5500 + mDNS (http://ro-plant.local/) */
     ESP_ERROR_CHECK(init_ethernet());
+    init_mdns_service();
 
     /* 6. Modbus Master */
     ESP_ERROR_CHECK(modbus_poller_init());
@@ -271,6 +458,11 @@ void app_main(void)
     state_machine_init();
     doser_init();
     telemetry_init();
+
+    /* 9.3. Менеджер OTA: регистрация блокировки по КА и 10с таймер анти-отката */
+    ota_manager_register_safety_cb(controller_ota_safety_check);
+    ota_manager_register_notify_cb(controller_ota_notify_cb);
+    ESP_ERROR_CHECK(ota_manager_init());
 
     /* 9.6. Phase-1: регистрация клиентов watchdog'а ДО запуска задач.
      *      process — критичная, перезагружаем при stale 10с.

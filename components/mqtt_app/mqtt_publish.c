@@ -18,6 +18,7 @@
 #include "alarm_manager.h"
 #include "diagnostics.h"
 #include "config_manager.h"
+#include "ota_manager.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -39,6 +40,12 @@ static int fmt_float(char *buf, size_t sz, float val)
 {
     if (isnan(val)) return snprintf(buf, sz, "null");
     return snprintf(buf, sz, "%.2f", val);
+}
+
+static int fmt_float3(char *buf, size_t sz, float val)
+{
+    if (isnan(val)) return snprintf(buf, sz, "null");
+    return snprintf(buf, sz, "%.3f", val);
 }
 
 /* --- Публикация статуса --- */
@@ -104,8 +111,8 @@ void mqtt_publish_full_status(esp_mqtt_client_handle_t client)
         esp_mqtt_client_publish(client, topic, buf, 0, 0, 0);
     }
 
-    /* 5. Conductivity (4 канала с 2026-05-09 — добавлен s4=концентрат) */
-    static const char *cond_names[] = {"s1", "s2", "s3", "s4"};
+    /* 5. Conductivity (3 канала -100Т: s1=FEED, s2=PERM1, s3=PERM2) */
+    static const char *cond_names[] = {"s1", "s2", "s3"};
     _Static_assert(sizeof(cond_names) / sizeof(cond_names[0]) == COND_CHANNEL_COUNT,
                    "cond_names must have COND_CHANNEL_COUNT entries");
     conductivity_data_t cd;
@@ -113,7 +120,6 @@ void mqtt_publish_full_status(esp_mqtt_client_handle_t client)
 
     for (int i = 0; i < COND_CHANNEL_COUNT; i++) {
         char cbuf[16], tbuf[16];
-        /* Phase-5: channel_ok=false → null вместо 0.0 */
         float cv = cd.channel_ok[i] ? cd.conductivity_uS[i] : NAN;
         float tv = cd.channel_ok[i] ? cd.temperature_C[i]   : NAN;
         fmt_float(cbuf, sizeof(cbuf), cv);
@@ -124,30 +130,49 @@ void mqtt_publish_full_status(esp_mqtt_client_handle_t client)
         esp_mqtt_client_publish(client, topic, buf, 0, 0, 0);
     }
 
-    /* 5a. Power meter (KWS-306L) — добавлено 2026-05-09 */
-    static const char *pump_names[] = {"lp", "hp"};
-    _Static_assert(sizeof(pump_names) / sizeof(pump_names[0]) == PUMP_COUNT,
-                   "pump_names must have PUMP_COUNT entries");
-
-    for (int i = 0; i < PUMP_COUNT; i++) {
+    /* 5a. Вводной 3-фазный счётчик электроэнергии KWS-306L (Slave 20, L1/L2/L3 + учёт кВт·ч) */
+    {
         power_meter_data_t pm;
-        power_meter_get_data((pump_id_t)i, &pm);
+        power_meter_get_data(&pm);
 
-        char vbuf[16], abuf[16], wbuf[16], ebuf[16], tbuf[16];
-        /* При valid=false (offline или до первого опроса) → null в JSON */
-        fmt_float(vbuf, sizeof(vbuf), pm.valid ? pm.voltage_V     : NAN);
-        fmt_float(abuf, sizeof(abuf), pm.valid ? pm.current_A     : NAN);
-        fmt_float(wbuf, sizeof(wbuf), pm.valid ? pm.power_W       : NAN);
-        fmt_float(ebuf, sizeof(ebuf), pm.valid ? pm.energy_kWh    : NAN);
-        fmt_float(tbuf, sizeof(tbuf), pm.valid ? pm.temperature_C : NAN);
+        char ua[16], ub[16], uc[16];
+        char ia[16], ib[16], ic[16];
+        char pa[16], pb[16], pc[16], ptot[16];
+        char ea[16], eb[16], ec[16], etot[16];
+        char pf[16], fr[16], tp[16];
+        char pbuf[512];
 
-        snprintf(buf, sizeof(buf),
-                 "{\"voltage\":%s,\"current\":%s,\"power\":%s,"
-                 "\"energy\":%s,\"temperature\":%s,\"online\":%s}",
-                 vbuf, abuf, wbuf, ebuf, tbuf,
+        fmt_float (ua,   sizeof(ua),   pm.valid ? pm.voltage_V[0]        : NAN);
+        fmt_float (ub,   sizeof(ub),   pm.valid ? pm.voltage_V[1]        : NAN);
+        fmt_float (uc,   sizeof(uc),   pm.valid ? pm.voltage_V[2]        : NAN);
+        fmt_float3(ia,   sizeof(ia),   pm.valid ? pm.current_A[0]        : NAN);
+        fmt_float3(ib,   sizeof(ib),   pm.valid ? pm.current_A[1]        : NAN);
+        fmt_float3(ic,   sizeof(ic),   pm.valid ? pm.current_A[2]        : NAN);
+        fmt_float (pa,   sizeof(pa),   pm.valid ? pm.power_W[0]          : NAN);
+        fmt_float (pb,   sizeof(pb),   pm.valid ? pm.power_W[1]          : NAN);
+        fmt_float (pc,   sizeof(pc),   pm.valid ? pm.power_W[2]          : NAN);
+        fmt_float (ptot, sizeof(ptot), pm.valid ? pm.power_total_W       : NAN);
+        fmt_float (ea,   sizeof(ea),   pm.valid ? pm.energy_phase_kWh[0] : NAN);
+        fmt_float (eb,   sizeof(eb),   pm.valid ? pm.energy_phase_kWh[1] : NAN);
+        fmt_float (ec,   sizeof(ec),   pm.valid ? pm.energy_phase_kWh[2] : NAN);
+        fmt_float (etot, sizeof(etot), pm.valid ? pm.energy_total_kWh    : NAN);
+        fmt_float3(pf,   sizeof(pf),   pm.valid ? pm.power_factor        : NAN);
+        fmt_float (fr,   sizeof(fr),   pm.valid ? pm.frequency_Hz        : NAN);
+        fmt_float (tp,   sizeof(tp),   pm.valid ? pm.temperature_C       : NAN);
+
+        snprintf(pbuf, sizeof(pbuf),
+                 "{\"ua\":%s,\"ub\":%s,\"uc\":%s,"
+                 "\"ia\":%s,\"ib\":%s,\"ic\":%s,"
+                 "\"pa\":%s,\"pb\":%s,\"pc\":%s,\"p_total\":%s,"
+                 "\"energy_total\":%s,\"ea\":%s,\"eb\":%s,\"ec\":%s,"
+                 "\"pf\":%s,\"freq\":%s,\"temp\":%s,"
+                 "\"alarm_flags\":%u,\"relay\":%s,\"online\":%s}",
+                 ua, ub, uc, ia, ib, ic, pa, pb, pc, ptot,
+                 etot, ea, eb, ec, pf, fr, tp,
+                 (unsigned)pm.alarm_flags,
+                 pm.relay_closed ? "true" : "false",
                  pm.online ? "true" : "false");
-        snprintf(topic, sizeof(topic), "ro_plant/status/power/%s", pump_names[i]);
-        esp_mqtt_client_publish(client, topic, buf, 0, 0, 0);
+        esp_mqtt_client_publish(client, "ro_plant/status/power/mains", pbuf, 0, 0, 0);
     }
 
     /* 6. Telemetry */
@@ -243,11 +268,11 @@ void mqtt_publish_config_snapshot(esp_mqtt_client_handle_t client, const char *s
         snprintf(buf, sizeof(buf),
                  "{\"target_temp_C\":%.2f,\"max_temp_C\":%.2f,\"t_overshoot_C\":%.2f,"
                  "\"hysteresis_C\":%.2f,\"heat_timeout_min\":%ld,"
-                 "\"supply_time_min\":%ld,\"drain_time_min\":%ld}",
+                 "\"supply_time_min\":%ld,\"drain_time_min\":%ld,\"doser_time_s\":%ld}",
                  (double)cfg.target_temp_C, (double)cfg.max_temp_C,
                  (double)cfg.t_overshoot_C, (double)cfg.hysteresis_C,
                  (long)cfg.heat_timeout_min, (long)cfg.supply_time_min,
-                 (long)cfg.drain_time_min);
+                 (long)cfg.drain_time_min, (long)cfg.doser_time_s);
         publish_config_json(client, "washing", buf);
     }
 
@@ -261,9 +286,20 @@ void mqtt_publish_config_snapshot(esp_mqtt_client_handle_t client, const char *s
         publish_config_json(client, "timeouts", buf);
     }
 
+    if (!section || strcmp(section, "kws") == 0) {
+        config_kws_t cfg;
+        config_manager_get_kws(&cfg);
+        snprintf(buf, sizeof(buf),
+                 "{\"voltage_min_V\":%.1f,\"voltage_max_V\":%.1f,"
+                 "\"max_imbalance_V\":%.1f,\"temp_max_C\":%.1f}",
+                 (double)cfg.voltage_min_V, (double)cfg.voltage_max_V,
+                 (double)cfg.max_imbalance_V, (double)cfg.temp_max_C);
+        publish_config_json(client, "kws", buf);
+    }
+
     if (section && strcmp(section, "pressure") != 0 &&
         strcmp(section, "doser") != 0 && strcmp(section, "washing") != 0 &&
-        strcmp(section, "timeouts") != 0) {
+        strcmp(section, "timeouts") != 0 && strcmp(section, "kws") != 0) {
         ESP_LOGW(TAG, "Неизвестная секция config snapshot: %s", section);
     }
 }
@@ -315,6 +351,41 @@ void mqtt_publish_diagnostics(esp_mqtt_client_handle_t client)
     esp_mqtt_client_publish(client, "ro_plant/status/diagnostics", buf, 0, 0, 0);
 }
 
+/* --- Статус OTA обновления (ro_plant/status/ota, QoS 1, retained) --- */
+
+void mqtt_publish_ota_status(esp_mqtt_client_handle_t client)
+{
+    ota_status_t st;
+    ota_manager_get_status(&st);
+
+    cJSON *root = cJSON_CreateObject();
+    if (!root) return;
+
+    char ip_buf[24] = {0};
+    diagnostics_get_ip(ip_buf, sizeof(ip_buf));
+
+    cJSON_AddStringToObject(root, "state", ota_state_str(st.state));
+    cJSON_AddNumberToObject(root, "progress", st.progress_pct);
+    cJSON_AddNumberToObject(root, "bytes_written", st.bytes_written);
+    cJSON_AddNumberToObject(root, "total_bytes", st.total_bytes);
+    cJSON_AddStringToObject(root, "version", st.running_version);
+    cJSON_AddStringToObject(root, "target_version", st.target_version);
+    cJSON_AddStringToObject(root, "partition", st.running_partition);
+    cJSON_AddStringToObject(root, "next_partition", st.next_partition);
+    cJSON_AddBoolToObject(root, "pending_verify", st.pending_verify);
+    cJSON_AddBoolToObject(root, "rollback_available", st.rollback_available);
+    cJSON_AddBoolToObject(root, "allowed", st.allowed);
+    cJSON_AddStringToObject(root, "ip", ip_buf);
+    cJSON_AddStringToObject(root, "error", st.last_error);
+
+    char *json = cJSON_PrintUnformatted(root);
+    if (json) {
+        esp_mqtt_client_publish(client, "ro_plant/status/ota", json, 0, 1, 1);
+        free(json);
+    }
+    cJSON_Delete(root);
+}
+
 /* --- Home Assistant Discovery --- */
 
 /* Таблица датчиков для автоматической регистрации */
@@ -358,39 +429,35 @@ static const ha_entity_t s_ha_entities[] = {
     {"ro_plant_q4", "RO Q4 Flow", "ro_plant/status/flow/Q4",
      "{{ value_json.flow }}", "m\xC2\xB3/h", NULL, "mdi:water", "sensor"},
 
-    /* Кондуктометры */
+    /* Кондуктометры (3 канала -100Т) */
     {"ro_plant_s1", "RO Feed Conductivity", "ro_plant/status/conductivity/s1",
      "{{ value_json.conductivity }}", "\xC2\xB5S/cm", NULL, "mdi:flash", "sensor"},
     {"ro_plant_s2", "RO Perm1 Conductivity", "ro_plant/status/conductivity/s2",
      "{{ value_json.conductivity }}", "\xC2\xB5S/cm", NULL, "mdi:flash", "sensor"},
     {"ro_plant_s3", "RO Perm2 Conductivity", "ro_plant/status/conductivity/s3",
      "{{ value_json.conductivity }}", "\xC2\xB5S/cm", NULL, "mdi:flash", "sensor"},
-    {"ro_plant_s4", "RO Concentrate Conductivity", "ro_plant/status/conductivity/s4",
-     "{{ value_json.conductivity }}", "\xC2\xB5S/cm", NULL, "mdi:flash", "sensor"},
 
-    /* Счётчики электроэнергии KWS-306L (добавлено 2026-05-09) */
-    /* НД-насос (PUMP_LP, slave 20) — 5 сенсоров */
-    {"ro_plant_lp_voltage", "RO LP Pump Voltage", "ro_plant/status/power/lp",
-     "{{ value_json.voltage }}", "V", "voltage", "mdi:flash", "sensor"},
-    {"ro_plant_lp_current", "RO LP Pump Current", "ro_plant/status/power/lp",
-     "{{ value_json.current }}", "A", "current", "mdi:current-ac", "sensor"},
-    {"ro_plant_lp_power", "RO LP Pump Power", "ro_plant/status/power/lp",
-     "{{ value_json.power }}", "W", "power", "mdi:lightning-bolt", "sensor"},
-    {"ro_plant_lp_energy", "RO LP Pump Energy", "ro_plant/status/power/lp",
-     "{{ value_json.energy }}", "kWh", "energy", "mdi:counter", "sensor"},
-    {"ro_plant_lp_temperature", "RO LP Pump Temperature", "ro_plant/status/power/lp",
-     "{{ value_json.temperature }}", "\xC2\xB0" "C", "temperature", "mdi:thermometer", "sensor"},
-    /* ВД-насос (PUMP_HP, slave 21) — 5 сенсоров */
-    {"ro_plant_hp_voltage", "RO HP Pump Voltage", "ro_plant/status/power/hp",
-     "{{ value_json.voltage }}", "V", "voltage", "mdi:flash", "sensor"},
-    {"ro_plant_hp_current", "RO HP Pump Current", "ro_plant/status/power/hp",
-     "{{ value_json.current }}", "A", "current", "mdi:current-ac", "sensor"},
-    {"ro_plant_hp_power", "RO HP Pump Power", "ro_plant/status/power/hp",
-     "{{ value_json.power }}", "W", "power", "mdi:lightning-bolt", "sensor"},
-    {"ro_plant_hp_energy", "RO HP Pump Energy", "ro_plant/status/power/hp",
-     "{{ value_json.energy }}", "kWh", "energy", "mdi:counter", "sensor"},
-    {"ro_plant_hp_temperature", "RO HP Pump Temperature", "ro_plant/status/power/hp",
-     "{{ value_json.temperature }}", "\xC2\xB0" "C", "temperature", "mdi:thermometer", "sensor"},
+    /* Вводной трёхфазный счётчик электроэнергии KWS-306L (Slave 20) */
+    {"ro_plant_mains_ua", "RO Mains L1 Voltage", "ro_plant/status/power/mains",
+     "{{ value_json.ua }}", "V", "voltage", "mdi:flash", "sensor"},
+    {"ro_plant_mains_ub", "RO Mains L2 Voltage", "ro_plant/status/power/mains",
+     "{{ value_json.ub }}", "V", "voltage", "mdi:flash", "sensor"},
+    {"ro_plant_mains_uc", "RO Mains L3 Voltage", "ro_plant/status/power/mains",
+     "{{ value_json.uc }}", "V", "voltage", "mdi:flash", "sensor"},
+    {"ro_plant_mains_ia", "RO Mains L1 Current", "ro_plant/status/power/mains",
+     "{{ value_json.ia }}", "A", "current", "mdi:current-ac", "sensor"},
+    {"ro_plant_mains_ib", "RO Mains L2 Current", "ro_plant/status/power/mains",
+     "{{ value_json.ib }}", "A", "current", "mdi:current-ac", "sensor"},
+    {"ro_plant_mains_ic", "RO Mains L3 Current", "ro_plant/status/power/mains",
+     "{{ value_json.ic }}", "A", "current", "mdi:current-ac", "sensor"},
+    {"ro_plant_mains_power", "RO Total Active Power", "ro_plant/status/power/mains",
+     "{{ value_json.p_total }}", "W", "power", "mdi:lightning-bolt", "sensor"},
+    {"ro_plant_mains_energy", "RO Total Energy", "ro_plant/status/power/mains",
+     "{{ value_json.energy_total }}", "kWh", "energy", "mdi:counter", "sensor"},
+    {"ro_plant_mains_freq", "RO Mains Frequency", "ro_plant/status/power/mains",
+     "{{ value_json.freq }}", "Hz", "frequency", "mdi:sine-wave", "sensor"},
+    {"ro_plant_mains_temp", "RO Power Meter Temperature", "ro_plant/status/power/mains",
+     "{{ value_json.temp }}", "\xC2\xB0" "C", "temperature", "mdi:thermometer", "sensor"},
 
     /* Телеметрия */
     {"ro_plant_filter_dp", "RO Filter dP", "ro_plant/status/telemetry",
@@ -425,7 +492,10 @@ static void add_device_obj(cJSON *root)
     cJSON_AddStringToObject(dev, "name", "RO Plant Controller");
     cJSON_AddStringToObject(dev, "manufacturer", "Custom");
     cJSON_AddStringToObject(dev, "model", "ESP32-S3 RO");
-    cJSON_AddStringToObject(dev, "sw_version", "1.0.0");
+    ota_status_t ota_st;
+    ota_manager_get_status(&ota_st);
+    cJSON_AddStringToObject(dev, "sw_version",
+                            ota_st.running_version[0] ? ota_st.running_version : "1.0.0");
 }
 
 void mqtt_publish_ha_discovery(esp_mqtt_client_handle_t client)

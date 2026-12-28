@@ -34,6 +34,7 @@ static bool s_want_pump_feed = false;
 static bool s_want_pump_stage1 = false;
 static bool s_want_pump_stage2 = false;
 static bool s_want_heater = false;
+static bool s_want_doser = false;
 
 /* MANUAL: прямая маска DO */
 static uint8_t s_manual_do_mask = 0;
@@ -66,6 +67,7 @@ static void all_outputs_off(void)
     s_want_pump_stage1 = false;
     s_want_pump_stage2 = false;
     s_want_heater = false;
+    s_want_doser = false;
 }
 
 static void enter_fault(uint32_t flags)
@@ -176,86 +178,59 @@ static bool check_pump_confirmation(uint8_t idx, bool pump_on, uint8_t di_pin)
 /* ===== Обработчики подсостояний ===== */
 
 /**
- * @brief Phase-5: проверки на основе данных KWS-306L (НД/ВД насосы).
+ * @brief Контроль трёхфазного вводного электропитания по счётчику KWS-306L (Slave 20).
  *
- * Поднимает interlocks и алармы в трёх категориях:
- *  1. NO_CURRENT — насос команд "ON", но KWS Я ниже current_min_A
- *     (срабатывает только в AUTO_RUNNING после current_check_delay_ms).
- *  2. OVERTEMP — KWS T > temp_max_C (всегда в AUTO).
- *  3. VOLTAGE_OOR — KWS V вне допуска (всегда в AUTO).
+ * Проверяет в активных режимах (AUTO и WASHING):
+ *  1. Наличие и допустимый диапазон фазных напряжений Ua, Ub, Uc [voltage_min_V..voltage_max_V]
+ *     (обрыв фазы, просадка или перенапряжение на вводе шкафа).
+ *  2. Перекос фазных напряжений (max(U) - min(U) > max_imbalance_V).
+ *  3. Перегрев клеммника/корпуса счётчика (temperature_C > temp_max_C).
  *
- * Данные с offline / valid=false → NaN от геттера → проверка пропускается
- * (offline-аларм поднимается отдельно в process_task).
- *
- * @return  true — обнаружена аномалия, SM уже в FAULT (caller должен return);
- *          false — всё OK, продолжить обработку substate.
+ * При отсутствии связи RS-485 со счётчиком (pm.valid == false) аварийный останов
+ * НЕ вызывается (в process_task поднимается предупреждение ALARM_KWS_OFFLINE).
  */
 static bool check_kws_interlocks(void)
 {
+    power_meter_data_t pm;
+    power_meter_get_data(&pm);
+    if (!pm.valid) {
+        return false;
+    }
+
     config_kws_t kcfg;
     config_manager_get_kws(&kcfg);
 
-    /* --- 1. NO_CURRENT: только в RUNNING, после задержки от старта насоса --- */
-    if (s_auto_sub == AUTO_RUNNING) {
-        int64_t since_step = esp_timer_get_time() - s_step_start_time;
-        int64_t delay_us   = (int64_t)kcfg.current_check_delay_ms * 1000LL;
-        if (since_step >= delay_us) {
-            /* НД (PUMP_LP, pump_feed) — проверяем только если SM хочет, чтобы насос был включён */
-            if (s_want_pump_feed) {
-                float i_lp = power_meter_get_current(PUMP_LP);
-                if (!isnan(i_lp) && i_lp < kcfg.current_min_A) {
-                    ESP_LOGE(TAG, "НД-насос: ток %.3f А < %.3f А (порог) — обмотка не включилась",
-                             i_lp, kcfg.current_min_A);
-                    alarm_raise(ALARM_PUMP_LP_NO_CURRENT, ALARM_CAT_CRITICAL, i_lp);
-                    enter_fault(INTERLOCK_PUMP_LP_NO_CURRENT);
-                    return true;
-                }
-            }
-            /* ВД (PUMP_HP, pump_stage2) — аналогично */
-            if (s_want_pump_stage2) {
-                float i_hp = power_meter_get_current(PUMP_HP);
-                if (!isnan(i_hp) && i_hp < kcfg.current_min_A) {
-                    ESP_LOGE(TAG, "ВД-насос: ток %.3f А < %.3f А (порог) — обмотка не включилась",
-                             i_hp, kcfg.current_min_A);
-                    alarm_raise(ALARM_PUMP_HP_NO_CURRENT, ALARM_CAT_CRITICAL, i_hp);
-                    enter_fault(INTERLOCK_PUMP_HP_NO_CURRENT);
-                    return true;
-                }
-            }
+    float u_min = pm.voltage_V[0];
+    float u_max = pm.voltage_V[0];
+
+    for (int p = 0; p < PM_PHASE_COUNT; p++) {
+        float u = pm.voltage_V[p];
+        if (isnan(u)) continue;
+        if (u < kcfg.voltage_min_V || u > kcfg.voltage_max_V) {
+            ESP_LOGE(TAG, "Вводная сеть L%d: напряжение %.1f В вне [%.1f..%.1f] В",
+                     p + 1, (double)u, (double)kcfg.voltage_min_V, (double)kcfg.voltage_max_V);
+            alarm_raise(ALARM_MAINS_VOLTAGE_OOR, ALARM_CAT_CRITICAL, u);
+            enter_fault(INTERLOCK_MAINS_VOLTAGE_OOR);
+            return true;
         }
+        if (u < u_min) u_min = u;
+        if (u > u_max) u_max = u;
     }
 
-    /* --- 2. OVERTEMP: всегда (даже на холостом, нагрев инерционен) --- */
-    float t_lp = power_meter_get_temperature(PUMP_LP);
-    if (!isnan(t_lp) && t_lp > kcfg.temp_max_C) {
-        ESP_LOGE(TAG, "НД-насос: перегрев %.1f°C > %.1f°C", t_lp, kcfg.temp_max_C);
-        alarm_raise(ALARM_PUMP_LP_OVERTEMP, ALARM_CAT_CRITICAL, t_lp);
-        enter_fault(INTERLOCK_PUMP_LP_OVERTEMP);
-        return true;
-    }
-    float t_hp = power_meter_get_temperature(PUMP_HP);
-    if (!isnan(t_hp) && t_hp > kcfg.temp_max_C) {
-        ESP_LOGE(TAG, "ВД-насос: перегрев %.1f°C > %.1f°C", t_hp, kcfg.temp_max_C);
-        alarm_raise(ALARM_PUMP_HP_OVERTEMP, ALARM_CAT_CRITICAL, t_hp);
-        enter_fault(INTERLOCK_PUMP_HP_OVERTEMP);
+    if (!isnan(u_min) && !isnan(u_max) && (u_max - u_min) > kcfg.max_imbalance_V) {
+        float imb = u_max - u_min;
+        ESP_LOGE(TAG, "Вводная сеть: перекос фаз %.1f В > %.1f В",
+                 (double)imb, (double)kcfg.max_imbalance_V);
+        alarm_raise(ALARM_MAINS_IMBALANCE, ALARM_CAT_CRITICAL, imb);
+        enter_fault(INTERLOCK_MAINS_IMBALANCE);
         return true;
     }
 
-    /* --- 3. VOLTAGE_OOR: проверяем напряжение питания НД/ВД --- */
-    float v_lp = power_meter_get_voltage(PUMP_LP);
-    if (!isnan(v_lp) && (v_lp < kcfg.voltage_lp_min_V || v_lp > kcfg.voltage_lp_max_V)) {
-        ESP_LOGE(TAG, "НД-насос: напряжение %.1f В вне [%.1f..%.1f] В",
-                 v_lp, kcfg.voltage_lp_min_V, kcfg.voltage_lp_max_V);
-        alarm_raise(ALARM_KWS_VOLTAGE_OOR, ALARM_CAT_ALARM, v_lp);
-        enter_fault(INTERLOCK_KWS_VOLTAGE_OOR);
-        return true;
-    }
-    float v_hp = power_meter_get_voltage(PUMP_HP);
-    if (!isnan(v_hp) && (v_hp < kcfg.voltage_hp_min_V || v_hp > kcfg.voltage_hp_max_V)) {
-        ESP_LOGE(TAG, "ВД-насос: напряжение %.1f В вне [%.1f..%.1f] В",
-                 v_hp, kcfg.voltage_hp_min_V, kcfg.voltage_hp_max_V);
-        alarm_raise(ALARM_KWS_VOLTAGE_OOR, ALARM_CAT_ALARM, v_hp);
-        enter_fault(INTERLOCK_KWS_VOLTAGE_OOR);
+    if (!isnan(pm.temperature_C) && pm.temperature_C > kcfg.temp_max_C) {
+        ESP_LOGE(TAG, "KWS-306L: перегрев вводного счётчика %.1f°C > %.1f°C",
+                 (double)pm.temperature_C, (double)kcfg.temp_max_C);
+        alarm_raise(ALARM_MAINS_OVERTEMP, ALARM_CAT_CRITICAL, pm.temperature_C);
+        enter_fault(INTERLOCK_MAINS_OVERTEMP);
         return true;
     }
 
@@ -421,92 +396,116 @@ static void update_washing(const interlock_result_t *ilk)
     const config_washing_t *w = &wcfg;
     float t = analog_input_get_value(AI_CH_T);
     int64_t elapsed = esp_timer_get_time() - s_step_start_time;
-    int64_t heat_limit_us  = (int64_t)w->heat_timeout_min * 60LL * 1000000LL;
+    int64_t heat_limit_us   = (int64_t)w->heat_timeout_min * 60LL * 1000000LL;
     int64_t supply_limit_us = (int64_t)w->supply_time_min * 60LL * 1000000LL;
     int64_t drain_limit_us  = (int64_t)w->drain_time_min  * 60LL * 1000000LL;
+    int64_t dose_limit_us   = (int64_t)w->doser_time_s    * 1000000LL;
 
-    /* Проверка подтверждения оператора (C-2: atomic exchange — атомарное чтение+сброс,
-     * чтобы не потерять flag, выставленный из httpd/MQTT-задачи между чтением и сбросом). */
+    /* Контроль 3-фазной питающей сети во время промывки */
+    if (check_kws_interlocks()) {
+        return;
+    }
+
+    /* Проверка подтверждения оператора (C-2: atomic exchange) */
     bool confirmed = atomic_exchange(&s_wash_confirm_pending, false);
 
     switch (s_wash_sub) {
     case WASH_WAIT_HEAT:
-        /* Ожидание подтверждения оператора для начала нагрева */
+        /* Ожидание подтверждения оператора перед 1-й стадией (все выходы отключены) */
         all_outputs_off();
         if (confirmed) {
-            ESP_LOGI(TAG, "Промывка: оператор подтвердил фазу нагрева");
+            ESP_LOGI(TAG, "Промывка [Стадия 1]: старт подачи реагента (%ld с) и нагрева раствора",
+                     (long)w->doser_time_s);
             set_wash_sub(WASH_HEATING);
         }
         break;
 
     case WASH_HEATING:
-        /* Нагрев: насос подачи + ТЭН с гистерезисом */
-        s_want_pump_feed = true;
+        /* Стадия 1: подача реагента дозатором RO5 (заданное время doser_time_s)
+         * + циркуляция насосом химмойки/преднагнетания RO1 + нагрев раствора ТЭНом RO4.
+         * Насосы ВД (RO2, RO3) выключены. */
+        s_want_pump_feed   = true;
+        s_want_pump_stage1 = false;
+        s_want_pump_stage2 = false;
+        s_want_doser       = (w->doser_time_s > 0) && (elapsed < dose_limit_us);
         if (!heater_hysteresis(t, w)) {
             ESP_LOGE(TAG, "Промывка: перегрев (%.1f°C > max %.1f°C)!", t, w->max_temp_C);
+            alarm_raise(ALARM_T_HIGH, ALARM_CAT_CRITICAL, t);
             enter_fault(INTERLOCK_T_HIGH);
             return;
         }
         if (elapsed >= heat_limit_us) {
             ESP_LOGW(TAG, "Промывка: таймаут нагрева %ld мин", (long)w->heat_timeout_min);
+            alarm_raise(ALARM_T_HIGH, ALARM_CAT_ALARM, t);
             enter_fault(INTERLOCK_T_HIGH);
             return;
         }
         if (!isnan(t) && t >= w->target_temp_C) {
-            ESP_LOGI(TAG, "Промывка: температура достигнута (%.1f°C)", t);
+            ESP_LOGI(TAG, "Промывка: раствор нагрет (%.1f°C) → ОСТАНОВКА для переключения кранов подачи", t);
+            all_outputs_off();
             set_wash_sub(WASH_WAIT_SUPPLY);
         }
         break;
 
     case WASH_WAIT_SUPPLY:
-        /* Ожидание подтверждения: подача горячей воды */
-        s_want_pump_feed = true;
-        /* Поддерживаем температуру пока ждём подтверждение */
-        if (!heater_hysteresis(t, w)) {
-            enter_fault(INTERLOCK_T_HIGH);
-            return;
-        }
+        /* Остановка 1: ПОЛНОЕ отключение всех агрегатов (RO1..RO5 = OFF)
+         * для безопасного переключения кранов оператором на подачу реагента до мембран. */
+        all_outputs_off();
         if (confirmed) {
-            ESP_LOGI(TAG, "Промывка: оператор подтвердил фазу подачи");
+            ESP_LOGI(TAG, "Промывка [Стадия 2]: краны переключены → подача реагента до мембран (только RO1)");
             set_wash_sub(WASH_SUPPLY);
         }
         break;
 
     case WASH_SUPPLY:
-        /* Подача горячей воды через мембраны, ТЭН с гистерезисом */
-        s_want_pump_feed = true;
-        s_want_pump_stage1 = true;
+        /* Стадия 2: подача нагретого раствора реагента до мембран.
+         * Работает ТОЛЬКО насос химмойки/преднагнетания RO1 + поддержание T° ТЭНом RO4.
+         * Насосы ВД (RO2, RO3) и дозатор (RO5) выключены. */
+        s_want_pump_feed   = true;
+        s_want_pump_stage1 = false;
+        s_want_pump_stage2 = false;
+        s_want_doser       = false;
         if (!heater_hysteresis(t, w)) {
             ESP_LOGE(TAG, "Промывка: перегрев (%.1f°C > max %.1f°C)!", t, w->max_temp_C);
+            alarm_raise(ALARM_T_HIGH, ALARM_CAT_CRITICAL, t);
             enter_fault(INTERLOCK_T_HIGH);
             return;
         }
         if (elapsed >= supply_limit_us) {
-            ESP_LOGI(TAG, "Промывка: подача завершена (%ld мин)", (long)w->supply_time_min);
+            ESP_LOGI(TAG, "Промывка: подача завершена (%ld мин) → ОСТАНОВКА для переключения кранов на сброс",
+                     (long)w->supply_time_min);
+            all_outputs_off();
             set_wash_sub(WASH_WAIT_DRAIN);
         }
         break;
 
     case WASH_WAIT_DRAIN:
-        /* Ожидание подтверждения: дренаж */
+        /* Остановка 2: ПОЛНОЕ отключение всех агрегатов (RO1..RO5 = OFF)
+         * для переключения кранов на промывку и вывод раствора в отхожую ёмкость. */
         all_outputs_off();
         if (confirmed) {
-            ESP_LOGI(TAG, "Промывка: оператор подтвердил фазу дренажа");
+            ESP_LOGI(TAG, "Промывка [Стадия 3]: краны переключены → промывка и вывод в отхожую ёмкость (RO1)");
             set_wash_sub(WASH_DRAIN);
         }
         break;
 
     case WASH_DRAIN:
-        /* Дренаж: выключить всё */
-        all_outputs_off();
+        /* Стадия 3: промывка и вывод отработанного раствора в отхожую ёмкость.
+         * Работает ТОЛЬКО насос химмойки/преднагнетания RO1 (без ВД-насосов, без ТЭНа и без дозатора). */
+        s_want_pump_feed   = true;
+        s_want_pump_stage1 = false;
+        s_want_pump_stage2 = false;
+        s_want_heater      = false;
+        s_want_doser       = false;
         if (elapsed >= drain_limit_us) {
+            all_outputs_off();
             set_wash_sub(WASH_DONE);
         }
         break;
 
     case WASH_DONE:
         all_outputs_off();
-        ESP_LOGI(TAG, "Промывка завершена");
+        ESP_LOGI(TAG, "Промывка полностью завершена");
         set_state(SM_IDLE);
         break;
 
@@ -641,8 +640,20 @@ void state_machine_update(void)
     interlocks_check(s_state == SM_MANUAL, &ilk);
 
     /* 2. E-STOP → FAULT */
-    if (ilk.estop_active && s_state != SM_FAULT) {
-        enter_fault(INTERLOCK_ESTOP);
+    if (ilk.estop_active) {
+        alarm_raise(ALARM_ESTOP, ALARM_CAT_CRITICAL, 0);
+        if (s_state != SM_FAULT) {
+            enter_fault(INTERLOCK_ESTOP);
+        }
+    } else {
+        alarm_clear(ALARM_ESTOP);
+    }
+
+    /* Синхронизация предупреждения засорения фильтра в alarm_manager */
+    if (ilk.filter_warn) {
+        alarm_raise(ALARM_FILTER_DP, ALARM_CAT_WARNING, 0);
+    } else {
+        alarm_clear(ALARM_FILTER_DP);
     }
 
     /* 3. Обработка команды (атомарное чтение + сброс) */
@@ -737,30 +748,40 @@ void state_machine_update(void)
     }
 
     /* 4. Применение выходов с учётом интерлоков */
-    bool pump1_on = s_want_pump_feed   && ilk.allow_pump_feed;
-    bool pump2_on = s_want_pump_stage1 && ilk.allow_pump_stage1;
-    bool pump3_on = s_want_pump_stage2 && ilk.allow_pump_stage2;
-    bool heater_on = s_want_heater     && ilk.allow_heater;
+    bool pump1_on  = s_want_pump_feed   && ilk.allow_pump_feed;
+    bool pump2_on  = s_want_pump_stage1 && ilk.allow_pump_stage1;
+    bool pump3_on  = s_want_pump_stage2 && ilk.allow_pump_stage2;
+    bool heater_on = s_want_heater      && ilk.allow_heater;
 
     hal_gpio_write_do_pin(BOARD_DO_PUMP_FEED,   pump1_on);
-    hal_gpio_write_do_pin(BOARD_DO_PUMP_STAGE1,  pump2_on);
-    hal_gpio_write_do_pin(BOARD_DO_PUMP_STAGE2,  pump3_on);
-    hal_gpio_write_do_pin(BOARD_DO_HEATER,       heater_on);
+    hal_gpio_write_do_pin(BOARD_DO_PUMP_STAGE1, pump2_on);
+    hal_gpio_write_do_pin(BOARD_DO_PUMP_STAGE2, pump3_on);
+    hal_gpio_write_do_pin(BOARD_DO_HEATER,      heater_on);
+    /* В режимах WASHING и IDLE управляем дозатором RO5 напрямую из КА;
+     * в режиме AUTO циклическим таймером RO5 управляет модуль doser_update(). */
+    if (s_state == SM_WASHING) {
+        hal_gpio_write_do_pin(BOARD_DO_DOSER, s_want_doser && ilk.allow_doser);
+    } else if (s_state == SM_IDLE) {
+        hal_gpio_write_do_pin(BOARD_DO_DOSER, false);
+    }
 
     /* 5. Проверка подтверждения насосов (AUTO и WASHING) */
     if (s_state == SM_AUTO || s_state == SM_WASHING) {
         if (!check_pump_confirmation(0, pump1_on, BOARD_DI_PUMP1_CONF)) {
             ESP_LOGE(TAG, "Таймаут подтверждения pump1!");
+            alarm_raise(ALARM_PUMP1_TIMEOUT, ALARM_CAT_CRITICAL, 1);
             enter_fault(INTERLOCK_PUMP1_TIMEOUT);
             return;
         }
         if (!check_pump_confirmation(1, pump2_on, BOARD_DI_PUMP2_CONF)) {
             ESP_LOGE(TAG, "Таймаут подтверждения pump2!");
+            alarm_raise(ALARM_PUMP2_TIMEOUT, ALARM_CAT_CRITICAL, 2);
             enter_fault(INTERLOCK_PUMP2_TIMEOUT);
             return;
         }
         if (!check_pump_confirmation(2, pump3_on, BOARD_DI_PUMP3_CONF)) {
             ESP_LOGE(TAG, "Таймаут подтверждения pump3!");
+            alarm_raise(ALARM_PUMP3_TIMEOUT, ALARM_CAT_CRITICAL, 3);
             enter_fault(INTERLOCK_PUMP3_TIMEOUT);
             return;
         }

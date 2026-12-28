@@ -9,7 +9,7 @@
 <body>
 
 <header>
-  <h1>Контроллер обратного осмоса</h1>
+  <h1>Контроллер обратного осмоса <small id="v-net" style="font-size:12px;color:var(--dim);font-weight:normal"></small></h1>
   <span id="conn" class="led off"></span>
 </header>
 
@@ -39,9 +39,54 @@
     <button class="btn green" onclick="sendCmd('start_auto')">ПУСК АВТО</button>
     <button class="btn red" onclick="sendCmd('stop')">СТОП</button>
     <button class="btn yellow" onclick="sendCmd('start_washing')">ПРОМЫВКА</button>
+    <button id="btn-wash-ok" class="btn green" style="display:none" onclick="sendCmd('confirm_wash')">ПОДТВЕРДИТЬ ШАГ МОЙКИ</button>
     <button class="btn gray" onclick="sendCmd('set_manual')">РУЧНОЙ</button>
     <button class="btn blue" onclick="sendCmd('reset_fault')">СБРОС АВАРИИ</button>
   </div>
+</section>
+
+<!-- Мастер быстрого подключения и пусконаладки (ПНЛ) -->
+<section id="sec-comm">
+  <details>
+    <summary><h2 style="display:inline">Быстрое подключение и пусконаладка (ПНЛ)</h2></summary>
+
+    <div class="cfg-group" style="margin-top:10px">
+      <h3>1. Шина RS-485 (9600 8N2) — поиск и автопривязка приборов (только в IDLE)</h3>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn small blue" onclick="commScanRs485()">1. Сканировать шину RS-485</button>
+        <button class="btn small yellow" onclick="commAssignKws()">2. Привязать новый KWS-306L (адр. 1 → 20)</button>
+        <button class="btn small green" onclick="commVerifyAll()">3. Настроить AI (4–20 мА) и проверить 5 устр.</button>
+      </div>
+      <div id="comm-rs485-msg" style="font-size:12px;color:var(--dim);margin-bottom:6px">
+        Для нового KWS-306L с завода (адрес 1): временно отсоедините A+ модуля Waveshare AI, нажмите «Привязать KWS-306L (1 → 20)», затем верните A+ на место.
+      </div>
+      <div id="g-comm-rs485" class="alarm-grid"></div>
+    </div>
+
+    <div class="cfg-group">
+      <h3>2. Живой миллиамперметр токовых петель 4–20 мА (AI1..AI8)</h3>
+      <div class="grid" id="g-comm-ma"></div>
+    </div>
+
+    <div class="cfg-group">
+      <h3>3. Контроль цепей безопасности DI1..DI8 (NC = замкнут в норме, NO = разомкнут)</h3>
+      <div class="grid" id="g-comm-di"></div>
+    </div>
+
+    <div class="cfg-group">
+      <h3>4. Импульсный тест реле RO1..RO5 и отклика контакторов DI6..DI8 (в режиме РУЧНОЙ)</h3>
+      <div class="btn-row">
+        <button class="btn small gray" onclick="commPulseDo(1)">Тест RO1 → DI6 (Нас. подачи)</button>
+        <button class="btn small gray" onclick="commPulseDo(2)">Тест RO2 → DI7 (Нас. 1-й ст.)</button>
+        <button class="btn small gray" onclick="commPulseDo(3)">Тест RO3 → DI8 (Нас. 2-й ст.)</button>
+        <button class="btn small gray" onclick="commPulseDo(4)">Тест RO4 (ТЭН 1 с)</button>
+        <button class="btn small gray" onclick="commPulseDo(5)">Тест RO5 (Дозатор 1 с)</button>
+      </div>
+      <div id="comm-pulse-msg" style="font-size:12px;margin-top:6px;color:var(--dim)">
+        Переключите систему в «РУЧНОЙ» (при отключённых силовых автоматах двигателей) для проверки срабатывания пускателей и времени отклика DI6..DI8.
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- Аналоговые входы -->
@@ -58,8 +103,14 @@
 
 <!-- Кондуктометры -->
 <section>
-  <h2>Кондуктометры</h2>
+  <h2>Кондуктометры (3 канала -100Т)</h2>
   <div class="grid" id="g-cond"></div>
+</section>
+
+<!-- Электросеть и энергопотребление (KWS-306L, 3 фазы) -->
+<section>
+  <h2>Электросеть и энергопотребление (3 фазы KWS-306L)</h2>
+  <div class="grid" id="g-power"></div>
 </section>
 
 <!-- Телеметрия -->
@@ -137,11 +188,18 @@
       <button class="btn small blue" onclick="saveCfg('doser')">Сохранить дозатор</button>
     </div>
     <div class="cfg-group">
-      <h3>Промывка</h3>
+      <h3>Промывка мембран (3 стадии + дозатор реагента)</h3>
       <div class="cfg-row">
         <label>Целевая T (°C)<input id="c-wt" type="number" step="0.1"></label>
         <label>Макс T (°C)<input id="c-wm" type="number" step="0.1"></label>
         <label>Аварийная T (°C)<input id="c-wo" type="number" step="0.1"></label>
+        <label>Гистерезис (°C)<input id="c-whys" type="number" step="0.1"></label>
+      </div>
+      <div class="cfg-row">
+        <label>Дозатор реагента (с)<input id="c-wdos" type="number" min="0" max="3600"></label>
+        <label>Таймаут нагрева (мин)<input id="c-wheat" type="number"></label>
+        <label>Подача до мембран (мин)<input id="c-wsup" type="number"></label>
+        <label>Вывод в отхожую (мин)<input id="c-wdrn" type="number"></label>
       </div>
       <button class="btn small blue" onclick="saveCfg('washing')">Сохранить промывку</button>
     </div>
@@ -150,8 +208,19 @@
       <div class="cfg-row">
         <label>Подтверждение (мс)<input id="c-tconf" type="number"></label>
         <label>Разгон УПП (мс)<input id="c-tramp" type="number"></label>
+        <label>Таймаут шага АВТО (с)<input id="c-tstep" type="number"></label>
       </div>
       <button class="btn small blue" onclick="saveCfg('timeouts')">Сохранить таймауты</button>
+    </div>
+    <div class="cfg-group">
+      <h3>Защита 3-фазной сети (KWS-306L)</h3>
+      <div class="cfg-row">
+        <label>U фазное мин (В)<input id="c-kvmin" type="number" step="1"></label>
+        <label>U фазное макс (В)<input id="c-kvmax" type="number" step="1"></label>
+        <label>Перекос фаз макс (В)<input id="c-kvimb" type="number" step="1"></label>
+        <label>T счётчика макс (°C)<input id="c-ktmax" type="number" step="1"></label>
+      </div>
+      <button class="btn small blue" onclick="saveCfg('kws')">Сохранить защиту сети</button>
     </div>
     <div class="cfg-group">
       <h3>MQTT <span id="mqtt-led" class="led off" style="vertical-align:middle"></span></h3>
@@ -177,6 +246,37 @@
   <details>
     <summary><h2 style="display:inline">Диагностика</h2></summary>
     <div class="grid" id="g-diag"></div>
+  </details>
+</section>
+
+<!-- Обновление прошивки (OTA) -->
+<section>
+  <details>
+    <summary><h2 style="display:inline">Обновление прошивки (OTA)</h2></summary>
+    <div class="row" style="margin-top:10px">
+      <div class="card"><label>Текущая версия</label><span id="ota-ver">---</span></div>
+      <div class="card"><label>Активный слот</label><span id="ota-part">---</span></div>
+      <div class="card"><label>Допуск / Статус</label><span id="ota-st">---</span></div>
+    </div>
+    <div class="cfg-group">
+      <h3>Загрузка файла (.bin для ESP32-S3)</h3>
+      <div class="cfg-row" style="align-items:center">
+        <input id="ota-file" type="file" accept=".bin">
+        <button id="btn-ota-up" class="btn small green" onclick="uploadOtaFile()">Загрузить .bin</button>
+        <button id="btn-ota-rb" class="btn small red" onclick="rollbackOta()" style="display:none">Откатить слот</button>
+      </div>
+      <div id="ota-prog-wrap" style="display:none;margin-top:8px">
+        <progress id="ota-prog" max="100" value="0" style="width:100%;height:16px"></progress>
+        <div id="ota-msg" style="font-size:12px;margin-top:4px;color:var(--dim)"></div>
+      </div>
+    </div>
+    <div class="cfg-group">
+      <h3>Обновление с сервера Orange Pi 5 (HTTP Pull)</h3>
+      <div class="cfg-row" style="align-items:center">
+        <label>URL прошивки<input id="ota-url" type="text" style="width:280px" placeholder="http://192.168.88.10:8088/basic.bin"></label>
+        <button id="btn-ota-pull" class="btn small blue" onclick="pullOtaUrl()">Скачать и прошить</button>
+      </div>
+    </div>
   </details>
 </section>
 

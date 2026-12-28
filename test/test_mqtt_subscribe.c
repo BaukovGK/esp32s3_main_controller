@@ -86,15 +86,32 @@ static void test_timeouts_preserve_existing_and_update_step_timeout(void)
 static void test_subscriptions_include_sync(void)
 {
     mqtt_subscribe_all(NULL);
-    TEST_ASSERT_EQUAL_INT(7, mock_mqtt_subscribe_count);
-    bool found = false;
+    TEST_ASSERT_EQUAL_INT(8, mock_mqtt_subscribe_count);
+    bool found_sync = false;
+    bool found_ota = false;
     for (int i = 0; i < mock_mqtt_subscribe_count; i++) {
         if (strcmp(mock_mqtt_subscriptions[i].topic, "ro_plant/command/sync") == 0) {
-            found = true;
+            found_sync = true;
+            TEST_ASSERT_EQUAL_INT(1, mock_mqtt_subscriptions[i].qos);
+        }
+        if (strcmp(mock_mqtt_subscriptions[i].topic, "ro_plant/command/ota") == 0) {
+            found_ota = true;
             TEST_ASSERT_EQUAL_INT(1, mock_mqtt_subscriptions[i].qos);
         }
     }
-    TEST_ASSERT_TRUE(found);
+    TEST_ASSERT_TRUE(found_sync);
+    TEST_ASSERT_TRUE(found_ota);
+}
+
+static void test_ota_command_triggers_pull_and_rollback(void)
+{
+    send_message("ro_plant/command/ota", "{\"url\":\"http://192.168.1.10:8088/basic.bin\"}");
+    TEST_ASSERT_EQUAL_STRING("http://192.168.1.10:8088/basic.bin", mock_mqtt_last_ota_url);
+    TEST_ASSERT_EQUAL_INT(1, mock_mqtt_ota_publish_count);
+
+    send_message("ro_plant/command/ota", "{\"action\":\"rollback\"}");
+    TEST_ASSERT_EQUAL_INT(1, mock_mqtt_ota_rollback_count);
+    TEST_ASSERT_EQUAL_INT(2, mock_mqtt_ota_publish_count);
 }
 
 int main(void)
@@ -106,5 +123,6 @@ int main(void)
     RUN_TEST(test_silence_calls_buzzer_silence);
     RUN_TEST(test_timeouts_preserve_existing_and_update_step_timeout);
     RUN_TEST(test_subscriptions_include_sync);
+    RUN_TEST(test_ota_command_triggers_pull_and_rollback);
     return UNITY_END();
 }

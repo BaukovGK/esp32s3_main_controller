@@ -10,6 +10,7 @@
 ## ОБЩИЕ ТРЕБОВАНИЯ
 
 ### Целевая платформа
+- **Плата:** Waveshare ESP32-S3-POE-ETH-8DI-8RO *(питание 24 В DC на клеммы `7~36V` от БП Mean Well DRA-60-24; встроенный PoE не используется)*
 - **MCU:** ESP32-S3 dual-core 240MHz
 - **Память:** 16MB Flash, 8MB PSRAM
 - **ОС:** FreeRTOS

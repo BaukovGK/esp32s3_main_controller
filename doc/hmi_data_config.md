@@ -1,16 +1,18 @@
 # Конфигурация данных HMI-дисплея — Контроллер установки обратного осмоса
 
-**Версия:** 1.0
-**Дата:** 2026-02-09
-**HMI платформа:** ESP32-P4 с дисплеем 10.1"
-**Протокол связи:** MQTT через Ethernet switch
+**Версия:** 1.1
+**Дата:** 2026-12-21
+**Контроллер:** Waveshare ESP32-S3-POE-ETH-8DI-8RO (питание 24 В DC от Mean Well DRA-60-24, без PoE)
+**HMI платформа:** Waveshare ESP32-P4-NANO + дисплей 10.1" DSI LCD (питание от шины 24 В DC через DC-DC 24 В → 5 В, без PoE)
+**Сервер:** Orange Pi 5 (питание 5 В DC от Mean Well MDR-40-5)
+**Протокол связи:** MQTT через Ethernet switch (без PoE)
 
 ---
 
 ## 1. Архитектура взаимодействия
 
 ```
-ESP32-S3 (Контроллер)              ESP32-P4 (HMI)
+ESP32-S3-POE-ETH-8DI-8RO           ESP32-P4-NANO + 10.1" DSI (HMI)
 ┌──────────────────────┐           ┌──────────────────────────┐
 │  ProcessTask (100мс) │           │  UI Task                 │
 │  ├── state_machine   │           │  ├── Экран мнемосхемы    │
@@ -29,7 +31,7 @@ ESP32-S3 (Контроллер)              ESP32-P4 (HMI)
          └────────── Ethernet Switch ─────────┘
                          │
                    Mosquitto (MQTT)
-                   Orange Pi Docker
+                  Orange Pi 5 Docker
 ```
 
 HMI может получать данные двумя способами:

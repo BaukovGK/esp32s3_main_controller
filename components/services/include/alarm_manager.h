@@ -61,15 +61,11 @@ typedef enum {
                                          * value = (float)auto_substate_t. */
     /* Введены в Phase-3 (зрелость) */
     ALARM_LOW_HEAP           = 0x00C0,  /* free heap < threshold; value = свободные байты */
-    /* Введены в Phase-5 (KWS-306L integration) */
-    ALARM_PUMP_LP_NO_CURRENT = 0x00C1,  /* НД: отсутствует ток при RUNNING; value = текущий ток (А) */
-    ALARM_PUMP_HP_NO_CURRENT = 0x00C2,  /* ВД: отсутствует ток при RUNNING; value = текущий ток (А) */
-    ALARM_PUMP_LP_OVERTEMP   = 0x00C3,  /* НД: перегрев двигателя; value = температура (°C) */
-    ALARM_PUMP_HP_OVERTEMP   = 0x00C4,  /* ВД: перегрев двигателя; value = температура (°C) */
-    ALARM_KWS_VOLTAGE_OOR    = 0x00C5,  /* KWS V вне допуска (1ф НД 200..250 В, 3ф ВД фазное 198..242 В);
-                                         * value = измеренное напряжение */
-    ALARM_KWS_OFFLINE        = 0x00C6,  /* нет связи с KWS slave 20 или 21;
-                                         * value = адрес slave (20 или 21) */
+    /* Защиты вводной 3-фазной сети KWS-306L (Slave 20) */
+    ALARM_MAINS_VOLTAGE_OOR  = 0x00C1,  /* Фаза L1/L2/L3 вне допуска [vmin..vmax]; value = U (В) */
+    ALARM_MAINS_IMBALANCE    = 0x00C2,  /* Перекос фаз max(U)-min(U) > порога; value = dU (В) */
+    ALARM_MAINS_OVERTEMP     = 0x00C3,  /* Перегрев клеммника счётчика KWS-306L; value = T (°C) */
+    ALARM_KWS_OFFLINE        = 0x00C6,  /* Нет связи с вводным счётчиком KWS-306L (slave 20) */
     /* Введены в Phase-5 (mb_device_check) — health check Modbus-устройств при старте.
      * Это диагностические алармы (категория ALARM/INFO), не CRITICAL — установка
      * продолжает работать, оператор должен проверить настройку прибора. */
@@ -82,6 +78,10 @@ typedef enum {
     ALARM_SL21_RANGE_OOR     = 0x00D5,  /* СЛ21: проводимость или температура вне ожидаемого диапазона */
     ALARM_URZH_RANGE_OOR     = 0x00D6,  /* УРЖ2КМ: NaN/inf/огромный расход на старте */
     ALARM_KWS_RANGE_OOR      = 0x00D7,  /* KWS: voltage/temperature вне sanity-диапазона */
+    /* OTA обновление прошивки по сети */
+    ALARM_OTA_STARTED        = 0x00E0,  /* Старт приёма/скачивания OTA прошивки (INFO) */
+    ALARM_OTA_SUCCESS        = 0x00E1,  /* Прошивка успешно записана или подтверждена после рестарта (INFO) */
+    ALARM_OTA_FAILED         = 0x00E2,  /* Ошибка/отклонение OTA обновления (WARNING) */
 } alarm_code_t;
 
 /* Запись аварии */

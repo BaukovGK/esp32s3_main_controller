@@ -45,9 +45,25 @@ typedef struct {
 void diagnostics_register_task(const char *name, TaskHandle_t handle);
 
 /**
+ * @brief Снять регистрацию задачи ПЕРЕД её удалением (vTaskDelete),
+ *        чтобы избежать чтения освобождённого TCB в diagnostics_collect().
+ */
+void diagnostics_unregister_task(TaskHandle_t handle);
+
+/**
  * @brief Собрать снимок диагностики
  */
 void diagnostics_collect(diagnostics_data_t *out);
+
+/**
+ * @brief Сохранить текущий IPv4-адрес контроллера (вызывается из обработчика Ethernet).
+ */
+void diagnostics_set_ip(const char *ip);
+
+/**
+ * @brief Прочитать текущий IPv4-адрес контроллера (пустая строка, если сеть не поднята).
+ */
+void diagnostics_get_ip(char *buf, size_t len);
 
 #ifdef __cplusplus
 }

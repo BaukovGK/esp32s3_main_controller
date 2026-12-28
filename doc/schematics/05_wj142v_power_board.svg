@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1060" width="1600" height="1060">
+  <rect width="1600" height="1060" fill="#ffffff"/>
+  <rect x="12" y="12" width="1576" height="1036" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+  <rect x="24" y="24" width="1552" height="64" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="19.2" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 5. ПЛАТА №1 «X_PWR» — РАЗВОДКА ПИТАНИЯ АВТОМАТИКИ 24 В DC НА КЛЕММАХ WJ142V-5.08</text>
+  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.6" font-weight="400" fill="#cbd5e1" text-anchor="start">Отдельная макетная плата 90×70 мм у БП DRA-60-24 • Питание на Контроллер, Роутер MikroTik, Свитч MyPads, Экран, АЦП и транзит на Плату датчиков №2</text>
+  <rect x="1370" y="38" width="190" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 5 / 6</text>
+  <rect x="40" y="110" width="1090" height="665" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.6"/>
+  <circle cx="64" cy="134" r="7" fill="#ffffff" stroke="#475569" stroke-width="2.0"/>
+  <circle cx="64" cy="134" r="3.2" fill="#94a3b8" stroke="#475569" stroke-width="1.0"/>
+  <circle cx="1106" cy="134" r="7" fill="#ffffff" stroke="#475569" stroke-width="2.0"/>
+  <circle cx="1106" cy="134" r="3.2" fill="#94a3b8" stroke="#475569" stroke-width="1.0"/>
+  <circle cx="64" cy="751" r="7" fill="#ffffff" stroke="#475569" stroke-width="2.0"/>
+  <circle cx="64" cy="751" r="3.2" fill="#94a3b8" stroke="#475569" stroke-width="1.0"/>
+  <circle cx="1106" cy="751" r="7" fill="#ffffff" stroke="#475569" stroke-width="2.0"/>
+  <circle cx="1106" cy="751" r="3.2" fill="#94a3b8" stroke="#475569" stroke-width="1.0"/>
+  <text x="585" y="138" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14532d" text-anchor="middle">ПЛАТА №1 «X_PWR» (СТАНДАРТНАЯ МАКЕТКА FR-4 90×70 мм В DIN-ДЕРЖАТЕЛЕ UM72 • ВИД СВЕРХУ + ШИНЫ СНИЗУ)</text>
+  <rect x="68" y="175" width="155" height="290" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6,3"/>
+  <rect x="80" y="187" width="131" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="145.5" y="202.675" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#991b1b" text-anchor="middle">ВВОД ОТ БП 24В</text>
+  <text x="145" y="228" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">X_PWR_IN (03P)</text>
+  <text x="145" y="244" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10" font-weight="normal" fill="#475569" text-anchor="middle">От DRA-60-24 и PE</text>
+  <rect x="130" y="275" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="145" cy="287" r="6.16" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="138" y="295" width="14" height="6" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="145" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24V_IN</text>
+  <rect x="130" y="350" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="145" cy="362" r="6.16" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="138" y="370" width="14" height="6" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="145" y="345" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V24_IN</text>
+  <rect x="130" y="420" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="145" cy="432" r="6.16" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="138" y="440" width="14" height="6" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="145" y="415" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">PE_IN</text>
+  <line x1="161" y1="286" x2="1020" y2="286" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="161" cy="286" r="5" fill="#dc2626"/>
+  <text x="250" y="272" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#991b1b" text-anchor="start">ШИНА 1: ВХОДНАЯ МЕДНАЯ ШИНА «+24V_IN» (1.5 мм² снизу платы, раздаёт +24В на входы FU1..FU8):</text>
+  <text x="250" y="496" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="start">↑ РЯД 1: ВЫХОДЫ «+24V» ПОСЛЕ ПРЕДОХРАНИТЕЛЕЙ (7 независимых гнёзд WJ142V-5.08 — между собой НЕ соединять!)</text>
+  <polyline points="145,381 145,602 1042,602" fill="none" stroke="#1e3a8a" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="145" cy="381" r="5" fill="#1e3a8a"/>
+  <text x="250" y="564" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#1e3a8a" text-anchor="start">ШИНА 2 (РЯД 2): ОБЩАЯ МЕДНАЯ ШИНА НУЛЯ «0V24» (все гнёзда спаяны одной жилой 1.5 мм² снизу платы):</text>
+  <polyline points="145,451 145,706 922,706" fill="none" stroke="#15803d" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10,4"/>
+  <circle cx="145" cy="451" r="5" fill="#15803d"/>
+  <text x="250" y="668" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#15803d" text-anchor="start">ШИНА 3 (РЯД 3): ОБЩАЯ ШИНА ЗАЗЕМЛЕНИЯ «PE» (изолирована от 0V24, зазор ≥ 7.62 мм!):</text>
+  <rect x="247" y="172" width="106" height="84" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="253" y="178" width="94" height="21" rx="4" fill="#2563eb" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="300.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">1. ПЛК S3</text>
+  <text x="300" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Контроллер</text>
+  <text x="300" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">7~36V (+ / -)</text>
+  <circle cx="300" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="300" y1="286" x2="300" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="286" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="290" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="290" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="300" y1="350" x2="300" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="300" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU1</text>
+  <text x="300" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">1.0A</text>
+  <line x1="300" y1="392" x2="300" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="285" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="300" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="293" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="300" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24_PLC</text>
+  <circle cx="300" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="285" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="300" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="293" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="300" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_PLC</text>
+  <circle cx="300" cy="706" r="4.5" fill="#15803d"/>
+  <rect x="285" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="300" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="293" y="711" width="14" height="5" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="300" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">PE_PLC</text>
+  <rect x="367" y="172" width="106" height="84" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="373" y="178" width="94" height="21" rx="4" fill="#0284c7" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="420.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">2. РОУТЕР</text>
+  <text x="420" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">MikroTik 24В</text>
+  <text x="420" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">DC IN 12–28В</text>
+  <circle cx="420" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="420" y1="286" x2="420" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="406" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="410" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="410" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="420" y1="350" x2="420" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="420" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU8</text>
+  <text x="420" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">1.0A</text>
+  <line x1="420" y1="392" x2="420" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="405" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="420" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="413" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="420" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24_RTR</text>
+  <circle cx="420" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="405" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="420" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="413" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="420" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_RTR</text>
+  <circle cx="420" cy="706" r="4.5" fill="#15803d"/>
+  <rect x="405" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="420" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="413" y="711" width="14" height="5" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="420" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">PE_RTR</text>
+  <rect x="487" y="172" width="106" height="84" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="493" y="178" width="94" height="21" rx="4" fill="#0284c7" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="540.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">3. СВИТЧ</text>
+  <text x="540" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">MyPads 5*100M</text>
+  <text x="540" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">DIN клеммы V+/V-</text>
+  <circle cx="540" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="540" y1="286" x2="540" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="526" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="530" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="530" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="540" y1="350" x2="540" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="540" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU6</text>
+  <text x="540" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">0.5A</text>
+  <line x1="540" y1="392" x2="540" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="525" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="540" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="533" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="540" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24_SW</text>
+  <circle cx="540" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="525" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="540" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="533" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="540" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_SW</text>
+  <circle cx="540" cy="706" r="4.5" fill="#15803d"/>
+  <rect x="525" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="540" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="533" y="711" width="14" height="5" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="540" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">PE_SW</text>
+  <rect x="607" y="172" width="106" height="84" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="613" y="178" width="94" height="21" rx="4" fill="#d97706" stroke="#d97706" stroke-width="1.2"/>
+  <text x="660.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">4. ЭКРАН</text>
+  <text x="660" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">HMI 10.1&quot; P4</text>
+  <text x="660" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">→ DC-DC 24→5В</text>
+  <circle cx="660" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="660" y1="286" x2="660" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="646" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="650" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="650" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="660" y1="350" x2="660" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="660" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU2</text>
+  <text x="660" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">1.0A</text>
+  <line x1="660" y1="392" x2="660" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="645" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="660" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="653" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="660" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24_HMI</text>
+  <circle cx="660" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="645" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="660" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="653" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="660" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_HMI</text>
+  <circle cx="660" cy="706" r="4.5" fill="#15803d"/>
+  <rect x="645" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="660" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="653" y="711" width="14" height="5" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="660" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">PE_HMI</text>
+  <rect x="727" y="172" width="106" height="84" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="733" y="178" width="94" height="21" rx="4" fill="#059669" stroke="#059669" stroke-width="1.2"/>
+  <text x="780.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">5. АЦП AI</text>
+  <text x="780" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Waveshare AI</text>
+  <text x="780" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">Клеммы VIN/GND</text>
+  <circle cx="780" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="780" y1="286" x2="780" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="766" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="770" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="770" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="780" y1="350" x2="780" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="780" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU3</text>
+  <text x="780" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">0.5A</text>
+  <line x1="780" y1="392" x2="780" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="765" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="780" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="773" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="780" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24_ADC</text>
+  <circle cx="780" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="765" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="780" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="773" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="780" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_ADC</text>
+  <circle cx="780" cy="706" r="4.5" fill="#15803d"/>
+  <rect x="765" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="780" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="773" y="711" width="14" height="5" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="780" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">RS485_SH</text>
+  <rect x="847" y="172" width="106" height="84" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="853" y="178" width="94" height="21" rx="4" fill="#16a34a" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="900.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">6. →ПЛАТА 2</text>
+  <text x="900" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Плата №2 X_AI</text>
+  <text x="900" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">Жгут 3 провода!</text>
+  <circle cx="900" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="900" y1="286" x2="900" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="886" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="890" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="890" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="900" y1="350" x2="900" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="900" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU4</text>
+  <text x="900" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">0.5A</text>
+  <line x1="900" y1="392" x2="900" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="885" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="900" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="893" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="900" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24V_AI</text>
+  <circle cx="900" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="885" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="900" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="893" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="900" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_AI</text>
+  <circle cx="900" cy="706" r="4.5" fill="#15803d"/>
+  <rect x="885" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <circle cx="900" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="893" y="711" width="14" height="5" rx="1.2" fill="#22c55e" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="900" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">PE_AI</text>
+  <rect x="967" y="172" width="106" height="84" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="973" y="178" width="94" height="21" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="1020.0" y="191.93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#ffffff" text-anchor="middle">7. ВХОДЫ DI</text>
+  <text x="1020" y="218" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">ПЛК COM + DI</text>
+  <text x="1020" y="234" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#334155" text-anchor="middle">Питание оптопар</text>
+  <circle cx="1020" cy="286" r="5.0" fill="#dc2626"/>
+  <line x1="1020" y1="286" x2="1020" y2="336" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <rect x="1006" y="336" width="28" height="56" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="1010" y="340" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <rect x="1010" y="378" width="20" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.0"/>
+  <line x1="1020" y1="350" x2="1020" y2="378" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="1020" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">FU5</text>
+  <text x="1020" y="375" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">0.5A</text>
+  <line x1="1020" y1="392" x2="1020" y2="462" stroke="#ea580c" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="1005" y="447" width="30" height="30" rx="3" fill="#dcfce7" stroke="#dc2626" stroke-width="1.6"/>
+  <circle cx="1020" cy="459" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="1013" y="467" width="14" height="5" rx="1.2" fill="#f97316" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="1020" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">+24_DI</text>
+  <circle cx="1020" cy="602" r="4.5" fill="#1e3a8a"/>
+  <rect x="1005" y="587" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="1020" cy="599" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="1013" y="607" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="1020" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_DI1</text>
+  <line x1="1020" y1="602" x2="1020" y2="706" stroke="#1e3a8a" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="1005" y="691" width="30" height="30" rx="3" fill="#dcfce7" stroke="#1e3a8a" stroke-width="1.6"/>
+  <circle cx="1020" cy="703" r="6.048" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+  <rect x="1013" y="711" width="14" height="5" rx="1.2" fill="#38bdf8" stroke="#c2410c" stroke-width="0.8"/>
+  <text x="1020" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">0V_DGND</text>
+  <rect x="1150" y="110" width="410" height="330" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.0"/>
+  <rect x="1150" y="110" width="410" height="38" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="1355" y="134" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="middle">БАЛАНС МОЩНОСТИ ПЛАТЫ №1 (БП DRA-60-24)</text>
+  <text x="1168" y="174" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">1. Контроллер ESP32-S3 (8 реле)</text>
+  <text x="1455" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.25 А</text>
+  <text x="1542" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">6.0 Вт</text>
+  <line x1="1168" y1="181" x2="1542" y2="181" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="1168" y="202" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">2. Роутер MikroTik (24 В DC)</text>
+  <text x="1455" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.28 А</text>
+  <text x="1542" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">6.7 Вт</text>
+  <line x1="1168" y1="209" x2="1542" y2="209" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="1168" y="230" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">3. Коммутатор MyPads 5*100Mb</text>
+  <text x="1455" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.10 А</text>
+  <text x="1542" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">2.4 Вт</text>
+  <line x1="1168" y1="237" x2="1542" y2="237" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="1168" y="258" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">4. Экран HMI 10.1&quot; (DC-DC 24→5В)</text>
+  <text x="1455" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.35 А</text>
+  <text x="1542" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">8.4 Вт</text>
+  <line x1="1168" y1="265" x2="1542" y2="265" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="1168" y="286" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">5. Модуль АЦП Waveshare AI 8CH</text>
+  <text x="1455" y="286" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.07 А</text>
+  <text x="1542" y="286" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">1.7 Вт</text>
+  <line x1="1168" y1="293" x2="1542" y2="293" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="1168" y="314" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">6. Плата №2 (до 8 датч. × 20 мА)</text>
+  <text x="1455" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.16 А</text>
+  <text x="1542" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">3.8 Вт</text>
+  <line x1="1168" y1="321" x2="1542" y2="321" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <text x="1168" y="342" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">7. Оптопары входов DI1..DI8</text>
+  <text x="1455" y="342" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="600" fill="#0284c7" text-anchor="end">0.05 А</text>
+  <text x="1542" y="342" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.3" font-weight="700" fill="#0f172a" text-anchor="end">1.2 Вт</text>
+  <line x1="1168" y1="349" x2="1542" y2="349" stroke="#e2e8f0" stroke-width="1.0" stroke-linecap="round"/>
+  <rect x="1166" y="376" width="378" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="1355" y="396" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">ИТОГО НАГРУЗКА: 1.26 А / 30.2 Вт из 60 Вт (50%)</text>
+  <text x="1355" y="414" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857" text-anchor="middle">Двукратный запас БП Mean Well DRA-60-24 (2.5 А)!</text>
+  <rect x="1150" y="458" width="410" height="317" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2.0"/>
+  <rect x="1150" y="458" width="410" height="38" rx="10" fill="#15803d" stroke="#15803d" stroke-width="1"/>
+  <text x="1355" y="482" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#ffffff" text-anchor="middle">СВЯЗЬ С ПЛАТОЙ №2 «X_AI» И РАЗДЕЛЕНИЕ ЦЕПЕЙ</text>
+  <text x="1168" y="518" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="700" fill="#14532d" text-anchor="start">Межплатный жгут «Плата №1 → Плата №2» (Столбец 6):</text>
+  <text x="1168" y="540" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#dc2626" text-anchor="start">• Красный 0.75 мм²: +24V_AI (после FU4 0.5A) → X_AI:+24V</text>
+  <text x="1168" y="562" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#1e3a8a" text-anchor="start">• Синий 0.75 мм²:   0V_AI (шина нуля 0V24)   → X_AI:0V24</text>
+  <text x="1168" y="584" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#15803d" text-anchor="start">• Жёлт-зел 0.75 мм²: PE_AI (шина земли PE)   → X_AI:PE</text>
+  <text x="1168" y="608" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="start">Преимущество двух раздельных плат:</text>
+  <text x="1168" y="628" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">1) Плата №1 стоит наверху у БП DRA-60-24 — короткие</text>
+  <text x="1168" y="646" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">   питающие провода к ПЛК, роутеру, свитчу и двери.</text>
+  <text x="1168" y="666" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">2) Плата №2 стоит внизу у АЦП и кабельного ввода —</text>
+  <text x="1168" y="684" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">   кабели датчиков не тянутся через силовой верх шкафа!</text>
+  <rect x="1166" y="700" width="378" height="60" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="1.3"/>
+  <text x="1178" y="720" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="700" fill="#854d0e" text-anchor="start">ВНЕ ПЛАТЫ №1:</text>
+  <text x="1178" y="738" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">• Orange Pi 5 (5.1В / 5А от MDR-40-5) — отдельно на XT3!</text>
+  <text x="1178" y="754" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">• Ввод ~230В (XT1) и реле пускателей (XT5) — отдельно!</text>
+  <rect x="40" y="795" width="1520" height="225" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+  <text x="62" y="824" font-family="Inter, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">СПЕЦИФИКАЦИЯ И ПРАВИЛА РУЧНОЙ СБОРКИ ПЛАТЫ №1 «X_PWR» (НА МАКЕТНОЙ ПЛАТЕ 90×70 мм)</text>
+  <text x="62" y="854" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#15803d" text-anchor="start">Комплектация Платы №1:</text>
+  <text x="62" y="876" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1e293b" text-anchor="start">• Клеммы пружинные WJ142V-5.08 (шаг 5.08 мм, 10–15 А, 0.2–1.5 мм²): всего 24 полюса</text>
+  <text x="76" y="896" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">– Ввод X_PWR_IN: 1× WJ142V-5.08-03P  |  Выходные ряды (+24V, 0V24, PE): 3 линейки по 7 полюсов (из секций 3P + 4P)</text>
+  <text x="62" y="918" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1e293b" text-anchor="start">• Держатели предохранителей 5×20 мм на плату с крышкой (PTF-78 / K3-20): 7 шт. (3× 1.0 А [FU1, FU2, FU8] + 4× 0.5 А [FU3..FU6])</text>
+  <text x="62" y="940" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1e293b" text-anchor="start">• Макетная плата FR-4 двухсторонняя: стандартный типоразмер 70×90 мм (7×9 см, шаг 2.54 мм) в DIN-держатель UM72</text>
+  <text x="62" y="962" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#1e293b" text-anchor="start">• Медная моножила 1.5 мм² (Ø1.38 мм): ~0.45 м для напайки 3 прямых горизонтальных шин снизу платы (+24V_IN, 0V24, PE)</text>
+  <text x="920" y="854" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#1e3a8a" text-anchor="start">Памятка по монтажу:</text>
+  <text x="920" y="876" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">• Сверловка под ножки WJ142V-5.08: Ø 1.3–1.4 мм (через 1 отверстие сетки 2.54 мм).</text>
+  <text x="920" y="898" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="600" fill="#991b1b" text-anchor="start">• Шины 0V24 и PE НЕ соединять между собой (зазор снизу платы ≥ 7.62 мм)!</text>
+  <text x="920" y="920" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">• Выходы +24_PLC .. +24_DI НЕ объединять: каждый идёт строго от своего FUk.</text>
+  <text x="920" y="942" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#1e293b" text-anchor="start">• Зачистка проводов 9–10 мм; гибкий ПуГВ 0.5–1.0 мм² обжать одинарным НШВИ</text>
+  <text x="920" y="962" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#475569" text-anchor="start">  (строго 1 провод в 1 пружинное гнездо; для 1.5 мм² брать НШВ без юбки).</text>
+  <rect x="62" y="978" width="1476" height="30" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+  <line x1="82" y1="993" x2="125" y2="993" stroke="#dc2626" stroke-width="5.0" stroke-linecap="round"/>
+  <text x="135" y="997" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b" text-anchor="start">Шина +24V_IN (до FU)</text>
+  <line x1="340" y1="993" x2="383" y2="993" stroke="#ea580c" stroke-width="5.0" stroke-linecap="round"/>
+  <text x="393" y="997" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c" text-anchor="start">Индивидуальные выходы +24V после FU</text>
+  <line x1="720" y1="993" x2="763" y2="993" stroke="#1e3a8a" stroke-width="5.5" stroke-linecap="round"/>
+  <text x="773" y="997" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="start">Общая шина нуля 0V24</text>
+  <line x1="1010" y1="993" x2="1053" y2="993" stroke="#15803d" stroke-width="5.0" stroke-linecap="round" stroke-dasharray="8,3"/>
+  <text x="1063" y="997" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d" text-anchor="start">Общая шина заземления PE (изолирована от 0V24)</text>
+</svg>

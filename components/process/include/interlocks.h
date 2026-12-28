@@ -51,19 +51,15 @@ extern "C" {
  * alarm ALARM_STEP_TIMEOUT. */
 #define INTERLOCK_STEP_TIMEOUT      (1 << 16)
 
-/* Phase-5 (KWS-306L integration): биты на основе данных от счётчиков
- * KWS-306L (slaves 20/21). Поднимаются из state_machine.update_auto, когда
- * драйвер power_meter сообщает аномалию: НД-насос не тянет ток, перегрев
- * корпуса, питающее напряжение вне допуска. */
-#define INTERLOCK_PUMP_LP_NO_CURRENT  (1U << 17)  /* НД-насос: SM в RUNNING, но KWS Я=0 → обмотка не включилась */
-#define INTERLOCK_PUMP_HP_NO_CURRENT  (1U << 18)  /* ВД-насос: то же */
-#define INTERLOCK_PUMP_LP_OVERTEMP    (1U << 19)  /* НД-насос: KWS T > порога (default 80°C) */
-#define INTERLOCK_PUMP_HP_OVERTEMP    (1U << 20)  /* ВД-насос: то же */
-#define INTERLOCK_KWS_VOLTAGE_OOR     (1U << 21)  /* KWS V вне допуска для соответствующей фазы */
+/* Защиты вводной 3-фазной сети на основе счётчика KWS-306L (slave 20):
+ *  - MAINS_VOLTAGE_OOR — обрыв, просадка или перенапряжение любой из 3 фаз (L1/L2/L3)
+ *  - MAINS_IMBALANCE   — перекос напряжений между фазами выше порога
+ *  - MAINS_OVERTEMP    — перегрев корпуса/клеммника вводного счётчика */
+#define INTERLOCK_MAINS_VOLTAGE_OOR   (1U << 17)
+#define INTERLOCK_MAINS_IMBALANCE     (1U << 18)
+#define INTERLOCK_MAINS_OVERTEMP      (1U << 19)
 
-/* Phase-4: маска всех известных бит fault_flags. Используется при восстановлении
- * из NVS для отбрасывания «мусорных» бит, если NVS повреждена. ОБНОВЛЯТЬ при
- * добавлении новых INTERLOCK_* выше. */
+/* Маска всех известных бит fault_flags для валидации при восстановлении из NVS */
 #define INTERLOCK_KNOWN_MASK        (\
     INTERLOCK_ESTOP             | \
     INTERLOCK_SOURCE_EMPTY      | \
@@ -82,11 +78,9 @@ extern "C" {
     INTERLOCK_SENSOR_FAULT_T    | \
     INTERLOCK_UNEXPECTED_RESTART| \
     INTERLOCK_STEP_TIMEOUT      | \
-    INTERLOCK_PUMP_LP_NO_CURRENT| \
-    INTERLOCK_PUMP_HP_NO_CURRENT| \
-    INTERLOCK_PUMP_LP_OVERTEMP  | \
-    INTERLOCK_PUMP_HP_OVERTEMP  | \
-    INTERLOCK_KWS_VOLTAGE_OOR)
+    INTERLOCK_MAINS_VOLTAGE_OOR | \
+    INTERLOCK_MAINS_IMBALANCE   | \
+    INTERLOCK_MAINS_OVERTEMP)
 
 typedef struct {
     uint32_t active_flags;      /* Битовая маска активных блокировок */
