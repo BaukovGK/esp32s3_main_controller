@@ -3,14 +3,14 @@
   <rect width="1600" height="1100" fill="#ffffff"/>
   <rect x="12" y="12" width="1576" height="1076" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
   <rect x="24" y="24" width="1552" height="64" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
-  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 2. СХЕМА ПОДКЛЮЧЕНИЯ ПЛК WAVESHARE ESP32-S3-POE-ETH-8DI-8RO (DI1–DI8, RO1–RO8)</text>
-  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#cbd5e1" text-anchor="start">Оптоизолированные входы DI1–DI8 (общий COM = +24V, коммутация 0V24) • Релейные выходы CH1–CH8 (TCA9554 0x20) • Защита индуктивных катушек</text>
+  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="19.2" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 2. СХЕМА ПОДКЛЮЧЕНИЯ ПЛК WAVESHARE ESP32-S3-POE-ETH-8DI-8RO (DI1–DI8, RO1–RO8)</text>
+  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.6" font-weight="400" fill="#cbd5e1" text-anchor="start">Питание ПЛК и оптопар DI от Платы №1 (X_PWR) • Входы DI1–DI8 через колодку/плату XT4 (шина 0V24) • Реле CH1–CH8 через клеммник XT5</text>
   <rect x="1370" y="38" width="190" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
-  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 2 / 4</text>
+  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 2 / 6</text>
   <line x1="60" y1="120" x2="1540" y2="120" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
-  <text x="65" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">+24V_DI (от XT2:+24V через FU5 0.5A)</text>
-  <line x1="60" y1="145" x2="1540" y2="145" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
-  <text x="65" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#334155" text-anchor="start">0V24 / DGND (от XT2:0V24)</text>
+  <text x="65" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">+24V_DI (от Платы №1 X_PWR после предохранителя FU5 0.5A → клемма COM ПЛК)</text>
+  <line x1="60" y1="145" x2="1540" y2="145" stroke="#334155" stroke-width="3.0" stroke-linecap="round"/>
+  <text x="65" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#334155" text-anchor="start">ОБЩАЯ ШИНА НУЛЯ 0V24 (транзит от Платы №1 X_PWR на возврат сухих контактов DI1..DI8 и клемму DGND)</text>
   <circle cx="110" cy="145" r="4" fill="#334155"/>
   <line x1="110" y1="145" x2="110" y2="190" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
   <rect x="36" y="190" width="148" height="92" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
@@ -164,12 +164,12 @@
   <circle cx="1505" cy="412" r="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
   <line x1="1502.5" y1="414.5" x2="1507.5" y2="409.5" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
   <text x="1505" y="428" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#cbd5e1" text-anchor="middle">DGND</text>
-  <text x="800" y="502" font-family="Inter, -apple-system, Arial, sans-serif" font-size="18" font-weight="700" fill="#38bdf8" text-anchor="middle">A1: WAVESHARE ESP32-S3-POE-ETH-8DI-8RO (SKU 30838)</text>
-  <text x="800" y="526" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#e2e8f0" text-anchor="middle">Питание клемм 7~36V: +24V (FU1 1A) / 0V24  •  Порт RJ45 Ethernet W5500 (SPI GPIO12..16, RST GPIO39) — БЕЗ PoE</text>
-  <text x="800" y="548" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="normal" fill="#94a3b8" text-anchor="middle">RS-485 Master (GPIO17/18, джампер 120R ВКЛ)  •  I2C (GPIO42/41): TCA9554PWR (0x20 → EXIO1..8) + RTC PCF85063 (0x51)  •  RGB GPIO38  •  Buzzer GPIO46</text>
+  <text x="800" y="502" font-family="Inter, -apple-system, Arial, sans-serif" font-size="18" font-weight="700" fill="#38bdf8" text-anchor="middle">A1: WAVESHARE ESP32-S3-POE-ETH-8DI-8RO (mDNS: http://ro-plant.local/)</text>
+  <text x="800" y="526" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#e2e8f0" text-anchor="middle">Питание клемм 7~36V: от Платы №1 X_PWR (+24_PLC от FU1 1A / шина 0V24)  •  Ethernet W5500 — БЕЗ PoE</text>
+  <text x="800" y="548" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="normal" fill="#94a3b8" text-anchor="middle">RS-485 Master (GPIO17/18, джампер 120R ВКЛ)  •  I2C (GPIO42/41): TCA9554PWR (0x20 → EXIO1..8) + RTC PCF85063 (0x51)</text>
   <text x="800" y="568" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#fbbf24" text-anchor="middle">Примечание по физической колодке корпуса (слева направо): [RS485 PE/B-/A+] [7~36V -/+] [DI8..DI1 | DGND | COM | BOOT] [USB] [RJ45] [ANT]</text>
   <line x1="70" y1="705" x2="1020" y2="705" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>
-  <text x="75" y="697" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="start">Фаза цепей управления катушками УПП/контакторов L_CTRL (через автомат/предохранитель 2А)</text>
+  <text x="75" y="697" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="start">Фаза цепей управления катушками УПП/контакторов L_CTRL (~230В, отдельный винтовой клеммник XT5 — ВНЕ плат WJ142V!)</text>
   <line x1="70" y1="1030" x2="1020" y2="1030" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
   <text x="75" y="1048" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1d4ed8" text-anchor="start">Нейтраль цепей управления N_CTRL (с RC-цепочками искрогашения на катушках A1–A2 контакторов KM1–KM4)</text>
   <circle cx="127" cy="632" r="4.5" fill="#f8fafc" stroke="#fbbf24" stroke-width="1.6"/>

@@ -34,6 +34,7 @@ static const char *TAG = "mb_poller";
 
 /* --- Modbus function codes (literals — mb_proto.h приватный в esp-modbus v2) --- */
 #define MB_FC_READ_HOLDING_REGISTER     0x03
+#define MB_FC_READ_INPUT_REGISTER       0x04
 #define MB_FC_WRITE_REGISTER            0x06
 #define MB_FC_WRITE_MULTIPLE_REGISTERS  0x10
 

@@ -59,6 +59,7 @@ static SemaphoreHandle_t s_lifecycle_lock = NULL;
 #define MQTT_REPUBLISH_MAX_ALARMS 32
 
 static QueueHandle_t s_alarm_queue = NULL;
+static bool s_disc_alarm_raised = false;
 
 /* --- Callback аварий для alarm_manager --- */
 
@@ -110,6 +111,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT подключён к брокеру");
         s_connected = true;
+        s_disc_alarm_raised = false;
 
         /* Публикуем availability */
         mqtt_publish_online(s_client);
@@ -129,9 +131,12 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         break;
 
     case MQTT_EVENT_DISCONNECTED:
-        ESP_LOGW(TAG, "MQTT отключён от брокера");
+        if (s_connected || !s_disc_alarm_raised) {
+            ESP_LOGW(TAG, "MQTT отключён от брокера (ожидание переподключения)");
+            alarm_raise(ALARM_MQTT_DISCONNECT, ALARM_CAT_INFO, 0);
+            s_disc_alarm_raised = true;
+        }
         s_connected = false;
-        alarm_raise(ALARM_MQTT_DISCONNECT, ALARM_CAT_INFO, 0);
         break;
 
     case MQTT_EVENT_DATA:

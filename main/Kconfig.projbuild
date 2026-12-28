@@ -6,4 +6,33 @@ menu "Example Configuration"
         help
             This option is for demonstration purposes only to demonstrate deinitialization of the Ethernet driver.
             Set to -1 to not deinitialize.
+
+    config ETH_DHCP_FALLBACK_ENABLE
+        bool "Fallback to static IP when no DHCP server responds"
+        default y
+        help
+            Allows the PLC to operate in an autonomous cabinet network
+            (unmanaged DIN switch + Orange Pi 5) without an external DHCP router.
+            Tries DHCP first on every link-up; falls back to static IP after timeout.
+
+    config ETH_DHCP_FALLBACK_TIMEOUT_MS
+        int "DHCP wait timeout before static IP fallback (ms)"
+        depends on ETH_DHCP_FALLBACK_ENABLE
+        range 2000 30000
+        default 6000
+
+    config ETH_FALLBACK_STATIC_IP
+        string "Fallback Static IPv4 address"
+        depends on ETH_DHCP_FALLBACK_ENABLE
+        default "192.168.88.20"
+
+    config ETH_FALLBACK_NETMASK
+        string "Fallback IPv4 Netmask"
+        depends on ETH_DHCP_FALLBACK_ENABLE
+        default "255.255.255.0"
+
+    config ETH_FALLBACK_GATEWAY
+        string "Fallback IPv4 Gateway"
+        depends on ETH_DHCP_FALLBACK_ENABLE
+        default "192.168.88.1"
 endmenu

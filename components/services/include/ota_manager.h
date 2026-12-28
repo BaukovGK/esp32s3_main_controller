@@ -51,8 +51,8 @@ typedef struct {
     bool        allowed;                /* разрешён ли запуск OTA прямо сейчас (SM_IDLE и DO=0) */
     char        running_version[32];
     char        target_version[32];
-    char        running_partition[16];
-    char        next_partition[16];
+    char        running_partition[20];
+    char        next_partition[20];
     char        build_date[36];
     char        last_error[96];
 } ota_status_t;

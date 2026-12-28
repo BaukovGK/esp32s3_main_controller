@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080">
-  <rect width="1600" height="1080" fill="#ffffff"/>
-  <rect x="12" y="12" width="1576" height="1056" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100">
+  <rect width="1600" height="1100" fill="#ffffff"/>
+  <rect x="12" y="12" width="1576" height="1076" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
   <rect x="24" y="24" width="1552" height="64" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
-  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 1. СХЕМА ЭЛЕКТРОПИТАНИЯ ШКАФА АВТОМАТИЗАЦИИ (~230В AC / =24В DC / =5В DC)</text>
-  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#cbd5e1" text-anchor="start">Единая шина автоматики 24 В DC (Mean Well DRA-60-24) • Выделенная шина сервера 5 В DC (MDR-40-5) • Приборная линия ~230 В AC • БЕЗ PoE</text>
+  <text x="44" y="52" font-family="Inter, -apple-system, Arial, sans-serif" font-size="19.2" font-weight="700" fill="#f8fafc" text-anchor="start">ЛИСТ 1. СХЕМА ЭЛЕКТРОПИТАНИЯ ШКАФА АВТОМАТИЗАЦИИ (~230В AC / =24В DC / =5В DC)</text>
+  <text x="44" y="74" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.6" font-weight="400" fill="#cbd5e1" text-anchor="start">Плата №1 X_PWR (питание 24В на ПЛК, Роутер, Коммутатор, Экран, АЦП) • Плата №2 X_AI (датчики 4–20 мА) • БП 5В MDR-40-5 (Orange Pi 5)</text>
   <rect x="1370" y="38" width="190" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
-  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 1 / 4</text>
+  <text x="1465.0" y="60.55" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">RO_SYSTEM • ЛИСТ 1 / 6</text>
   <rect x="40" y="115" width="290" height="390" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
   <text x="56" y="142" font-family="Inter, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a" text-anchor="start">ВВОД ~230 В AC, 50 Гц (XT1)</text>
   <text x="56" y="162" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Сеть 1ф 220/230В + PE (ПВС / ВВГнг-LS 3×1.5)</text>
@@ -32,16 +32,16 @@
   <rect x="60" y="405" width="250" height="82" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
   <text x="185" y="428" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#14532d" text-anchor="middle">QF3 (1P+N C2A) — Приборы ~230В</text>
   <text x="185" y="448" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="middle">УРЖ2КМ (≤4 ВА) + СЛ21-201 + СЛ21-101</text>
-  <text x="185" y="466" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">Приборы КИПиА без входа =24В DC</text>
+  <text x="185" y="466" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">Клеммник ~230В XT1 (отдельно от плат 24В!)</text>
   <polyline points="310,330 370,330 370,210 430,210" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
   <polyline points="310,350 385,350 385,235 430,235" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
   <polyline points="85,265 400,265 400,260 430,260" fill="none" stroke="#15803d" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4"/>
   <circle cx="370" cy="330" r="4.0" fill="#b91c1c"/>
   <circle cx="385" cy="350" r="4.0" fill="#1d4ed8"/>
   <circle cx="400" cy="265" r="4.0" fill="#15803d"/>
-  <polyline points="370,330 370,620 430,620" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <polyline points="385,350 385,645 430,645" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <polyline points="400,265 400,670 430,670" fill="none" stroke="#15803d" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4"/>
+  <polyline points="370,330 370,640 430,640" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="385,350 385,665 430,665" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="400,265 400,690 430,690" fill="none" stroke="#15803d" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4"/>
   <rect x="430" y="115" width="330" height="275" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
   <rect x="430" y="115" width="330" height="36" rx="8" fill="#dc2626" stroke="#dc2626" stroke-width="1"/>
   <text x="595" y="138" font-family="Inter, -apple-system, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff" text-anchor="middle">G1: MEAN WELL DRA-60-24 (60 Вт)</text>
@@ -71,164 +71,183 @@
   <rect x="448" y="334" width="294" height="44" rx="5" fill="#fef2f2" stroke="#ef4444" stroke-width="1.4"/>
   <text x="595" y="352" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b" text-anchor="middle">ВАЖНО: клеммы DIM- и DIM+ оставить РАЗОМКНУТЫМИ!</text>
   <text x="595" y="369" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="middle">НЕ замыкать между собой и НЕ соединять DIM- с -V!</text>
-  <rect x="810" y="115" width="55" height="440" rx="6" fill="#fff1f2" stroke="#dc2626" stroke-width="1.8"/>
-  <text x="837" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#991b1b" text-anchor="middle">XT2:+24V</text>
-  <line x1="837" y1="148" x2="837" y2="540" stroke="#dc2626" stroke-width="4.0" stroke-linecap="round"/>
-  <rect x="880" y="115" width="55" height="440" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>
-  <text x="907" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#1e293b" text-anchor="middle">XT2:0V24</text>
-  <line x1="907" y1="148" x2="907" y2="540" stroke="#334155" stroke-width="4.0" stroke-linecap="round"/>
-  <line x1="750" y1="200" x2="837" y2="200" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
-  <circle cx="837" cy="200" r="5" fill="#dc2626"/>
-  <line x1="750" y1="240" x2="907" y2="240" stroke="#334155" stroke-width="3.0" stroke-linecap="round"/>
-  <circle cx="907" cy="240" r="5" fill="#334155"/>
-  <circle cx="837" cy="150" r="4.5" fill="#dc2626"/>
-  <line x1="837" y1="150" x2="965" y2="150" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <rect x="971" y="141" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="150" x2="1021" y2="150" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="137" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU1 (1A)</text>
-  <line x1="1021" y1="150" x2="1065" y2="150" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <circle cx="907" cy="166" r="4.5" fill="#334155"/>
-  <line x1="907" y1="166" x2="1065" y2="166" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1065" y="128" width="495" height="56" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="1080" y="148" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">A1: ПЛК Waveshare ESP32-S3-POE-ETH-8DI-8RO</text>
-  <text x="1080" y="166" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="normal" fill="#334155" text-anchor="start">Клеммы 7~36V (+ / -) • Потребление ~3.5–6 Вт • БЕЗ PoE</text>
-  <circle cx="837" cy="222" r="4.5" fill="#dc2626"/>
-  <line x1="837" y1="222" x2="965" y2="222" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <rect x="971" y="213" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="222" x2="1021" y2="222" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="209" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU2 (1A)</text>
-  <line x1="1021" y1="222" x2="1065" y2="222" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <circle cx="907" cy="238" r="4.5" fill="#334155"/>
-  <line x1="907" y1="238" x2="1065" y2="238" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1065" y="200" width="495" height="56" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
-  <text x="1080" y="220" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">U1: DC-DC 24В → 5В (≥3А, у двери) → A3: HMI 10.1&quot;</text>
-  <text x="1080" y="238" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="normal" fill="#334155" text-anchor="start">Жгут двери 24В → локальные 5В на ESP32-P4-NANO + DSI LCD (~7–9 Вт) • БЕЗ PoE</text>
-  <circle cx="837" cy="294" r="4.5" fill="#dc2626"/>
-  <line x1="837" y1="294" x2="965" y2="294" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <rect x="971" y="285" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="294" x2="1021" y2="294" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="281" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU3 (0.5A)</text>
-  <line x1="1021" y1="294" x2="1065" y2="294" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <circle cx="907" cy="310" r="4.5" fill="#334155"/>
-  <line x1="907" y1="310" x2="1065" y2="310" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1065" y="272" width="495" height="56" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-  <text x="1080" y="292" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">A2: Модуль Waveshare Modbus RTU Analog Input 8CH</text>
-  <text x="1080" y="310" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="normal" fill="#334155" text-anchor="start">Клеммы VIN (7~36V) / GND • Slave 1 на шине RS-485 (~1.5 Вт)</text>
-  <circle cx="837" cy="366" r="4.5" fill="#dc2626"/>
-  <line x1="837" y1="366" x2="965" y2="366" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <rect x="971" y="357" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="366" x2="1021" y2="366" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="353" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU4 (0.5A)</text>
-  <line x1="1021" y1="366" x2="1065" y2="366" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <circle cx="907" cy="382" r="4.5" fill="#334155"/>
-  <line x1="907" y1="382" x2="1065" y2="382" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1065" y="344" width="495" height="56" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-  <text x="1080" y="364" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">Шина питания датчиков 4–20 мА (+24V_AI → XT6)</text>
-  <text x="1080" y="382" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="normal" fill="#334155" text-anchor="start">5 датчиков: P1 (0-6), P2 (0-6), P3 (0-40), P4 (0-10 бар), T (0-100°C)</text>
-  <circle cx="837" cy="438" r="4.5" fill="#dc2626"/>
-  <line x1="837" y1="438" x2="965" y2="438" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <rect x="971" y="429" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="438" x2="1021" y2="438" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="425" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU5 (0.5A)</text>
-  <line x1="1021" y1="438" x2="1065" y2="438" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <circle cx="907" cy="454" r="4.5" fill="#334155"/>
-  <line x1="907" y1="454" x2="1065" y2="454" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1065" y="416" width="495" height="56" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-  <text x="1080" y="436" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">Цепи дискретных входов ПЛК (+24V → COM, 0V24 → XT4)</text>
-  <text x="1080" y="454" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="normal" fill="#334155" text-anchor="start">Сухие контакты: уровни DI1..DI4, грибок E-STOP (DI5 NC), УПП DI6..DI8</text>
-  <circle cx="837" cy="510" r="4.5" fill="#dc2626"/>
-  <line x1="837" y1="510" x2="965" y2="510" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <rect x="971" y="501" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="510" x2="1021" y2="510" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="497" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU6 (0.5A)</text>
-  <line x1="1021" y1="510" x2="1065" y2="510" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
-  <circle cx="907" cy="526" r="4.5" fill="#334155"/>
-  <line x1="907" y1="526" x2="1065" y2="526" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="1065" y="488" width="495" height="56" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-  <text x="1080" y="508" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">SW1: Промышленный коммутатор MyPads 5*100Mb (DIN)</text>
-  <text x="1080" y="526" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.2" font-weight="normal" fill="#334155" text-anchor="start">Питание =24 В DC от DRA-60-24 • 5×100BASE-TX без PoE (~2 Вт) + связь с MikroTik</text>
-  <rect x="430" y="565" width="330" height="225" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
-  <rect x="430" y="565" width="330" height="36" rx="8" fill="#d97706" stroke="#d97706" stroke-width="1"/>
-  <text x="595" y="588" font-family="Inter, -apple-system, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff" text-anchor="middle">G2: MEAN WELL MDR-40-5 (30 Вт)</text>
-  <text x="595" y="618" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Вход: 100–240 VAC 1.1A  |  Выход: =5 В DC, 6.0 А</text>
-  <text x="595" y="638" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#92400e" text-anchor="middle">Выставить +V ADJ = 5.10..5.15 В под нагрузкой (НЕ &gt; 5.25 В!)</text>
-  <circle cx="445" cy="620" r="4.5" fill="#f8fafc" stroke="#b91c1c" stroke-width="1.6"/>
-  <line x1="442.5" y1="622.5" x2="447.5" y2="617.5" stroke="#b91c1c" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="454" y="624" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="start">L</text>
-  <circle cx="445" cy="645" r="4.5" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.6"/>
-  <line x1="442.5" y1="647.5" x2="447.5" y2="642.5" stroke="#1d4ed8" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="454" y="649" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">N</text>
-  <circle cx="445" cy="670" r="4.5" fill="#f8fafc" stroke="#15803d" stroke-width="1.6"/>
-  <line x1="442.5" y1="672.5" x2="447.5" y2="667.5" stroke="#15803d" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="454" y="674" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#15803d" text-anchor="start">PE</text>
-  <circle cx="745" cy="665" r="4.5" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-  <line x1="742.5" y1="667.5" x2="747.5" y2="662.5" stroke="#d97706" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="736" y="669" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="end">+V (1,2)</text>
-  <circle cx="745" cy="705" r="4.5" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-  <line x1="742.5" y1="707.5" x2="747.5" y2="702.5" stroke="#475569" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="736" y="709" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="end">-V (3,4)</text>
-  <circle cx="745" cy="750" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-  <line x1="742.5" y1="752.5" x2="747.5" y2="747.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
-  <text x="736" y="754" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="end">DC OK (o/o)</text>
-  <text x="448" y="772" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569" text-anchor="start">Сухой релейный контакт DC OK (30В/1А): замкнут при норме 5В</text>
-  <line x1="750" y1="665" x2="965" y2="665" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
-  <rect x="971" y="656" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-  <line x1="965" y1="665" x2="1021" y2="665" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="993" y="652" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">FU7 (5A)</text>
-  <line x1="1021" y1="665" x2="1065" y2="665" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="750" y1="705" x2="1065" y2="705" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
-  <text x="865" y="656" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">+5.1V (2×0.75 мм²)</text>
-  <text x="865" y="722" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">GND 5V (2×0.75 мм²)</text>
-  <rect x="1065" y="620" width="495" height="130" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
-  <text x="1085" y="648" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">A4: СЕРВЕР ORANGE PI 5 (RK3588S, NVMe SSD, 192.168.88.10)</text>
-  <text x="1085" y="670" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#92400e" text-anchor="start">• Питание СТРОГО фиксированные 5 В DC (≥4 А) в нижний порт Type-C Power!</text>
-  <text x="1085" y="690" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">• USB-PD переговоры порт питания Orange Pi 5 НЕ поддерживает</text>
-  <text x="1085" y="710" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#334155" text-anchor="start">• Изолирован от промышленной шины 24 В (защита от помех контакторов)</text>
-  <text x="1085" y="730" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1e3a8a" text-anchor="start">• Стек: Mosquitto (:1883) • Telegraf • InfluxDB (:8086, учёт кВт·ч) • OTA (:8088)</text>
-  <rect x="40" y="820" width="1520" height="215" rx="8" fill="#f8fafc" stroke="#15803d" stroke-width="1.8"/>
-  <text x="60" y="848" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14532d" text-anchor="start">ПРИБОРНАЯ ЛИНИЯ ~230 В AC ОТ АВТОМАТА QF3 (УРЖ2КМ, СЛ21-201, СЛ21-101) И ТРЁХФАЗНЫЙ ВВОДНОЙ СЧЁТЧИК KWS-306L</text>
-  <polyline points="185,487 185,880 140,880" fill="none" stroke="#b91c1c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
-  <line x1="80" y1="875" x2="1480" y2="875" stroke="#b91c1c" stroke-width="2.0" stroke-linecap="round"/>
-  <line x1="80" y1="890" x2="1480" y2="890" stroke="#1d4ed8" stroke-width="2.0" stroke-linecap="round"/>
-  <line x1="80" y1="905" x2="1480" y2="905" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="6,4"/>
-  <circle cx="120" cy="875" r="3.5" fill="#b91c1c"/>
-  <circle cx="140" cy="890" r="3.5" fill="#1d4ed8"/>
-  <circle cx="160" cy="905" r="3.5" fill="#15803d"/>
-  <line x1="120" y1="875" x2="120" y2="925" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="140" y1="890" x2="140" y2="925" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="160" y1="905" x2="160" y2="925" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <rect x="80" y="925" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
-  <text x="94" y="949" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P1: Расходомер УРЖ2КМ (Slave 2)</text>
-  <text x="94" y="971" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Питание: ~220/230 В AC, 50 Гц, ≤ 4 ВА</text>
-  <text x="94" y="993" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">4 канала расхода Q1..Q4 • Исп. А (с RS-485 Х7)</text>
-  <circle cx="500" cy="875" r="3.5" fill="#b91c1c"/>
-  <circle cx="520" cy="890" r="3.5" fill="#1d4ed8"/>
-  <circle cx="540" cy="905" r="3.5" fill="#15803d"/>
-  <line x1="500" y1="875" x2="500" y2="925" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="520" y1="890" x2="520" y2="925" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="540" y1="905" x2="540" y2="925" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <rect x="460" y="925" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
-  <text x="474" y="949" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P2: СЛ21-201-100Т (Slave 10)</text>
-  <text x="474" y="971" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Питание: ~220 ± 25 В AC, 50 Гц, ≤ 5 Вт</text>
-  <text x="474" y="993" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">2 датчика ДЭТ9-100Т: σ1 (исходная) + σ2 (пермеат 1 ст.)</text>
-  <circle cx="880" cy="875" r="3.5" fill="#b91c1c"/>
-  <circle cx="900" cy="890" r="3.5" fill="#1d4ed8"/>
-  <circle cx="920" cy="905" r="3.5" fill="#15803d"/>
-  <line x1="880" y1="875" x2="880" y2="925" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="900" y1="890" x2="900" y2="925" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="920" y1="905" x2="920" y2="925" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <rect x="840" y="925" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
-  <text x="854" y="949" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P3: СЛ21-101-100Т (Slave 11)</text>
-  <text x="854" y="971" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Питание: ~220 ± 25 В AC, 50 Гц, ≤ 5 Вт</text>
-  <text x="854" y="993" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">1 датчик ДЭТ9-100Т: σ3 (пермеат 2 ст., всего 3 датч.)</text>
-  <circle cx="1260" cy="875" r="3.5" fill="#b91c1c"/>
-  <circle cx="1280" cy="890" r="3.5" fill="#1d4ed8"/>
-  <circle cx="1300" cy="905" r="3.5" fill="#15803d"/>
-  <line x1="1260" y1="875" x2="1260" y2="925" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="1280" y1="890" x2="1280" y2="925" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
-  <line x1="1300" y1="905" x2="1300" y2="925" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
-  <rect x="1220" y="925" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
-  <text x="1234" y="949" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P4: KWS-306L (Slave 20, 3ф ввод)</text>
-  <text x="1234" y="971" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Ввод сети 3ф ~380/220 В (L1, L2, L3, N)</text>
-  <text x="1234" y="993" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">1 счётчик: входные показатели по 3 фазам + учёт кВт·ч</text>
+  <rect x="795" y="106" width="255" height="492" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="6,3"/>
+  <text x="922" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#15803d" text-anchor="middle">ПЛАТА №1: X_PWR (WJ142V-5.08)</text>
+  <text x="922" y="138" font-family="Inter, -apple-system, Arial, sans-serif" font-size="9.8" font-weight="600" fill="#166534" text-anchor="middle">Разводка питания 24В (см. Лист 5)</text>
+  <rect x="808" y="146" width="52" height="440" rx="5" fill="#fff1f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="834" y="163" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#991b1b" text-anchor="middle">+24V_IN</text>
+  <line x1="834" y1="171" x2="834" y2="574" stroke="#dc2626" stroke-width="4.0" stroke-linecap="round"/>
+  <rect x="870" y="146" width="52" height="440" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+  <text x="896" y="163" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#1e293b" text-anchor="middle">0V24</text>
+  <line x1="896" y1="171" x2="896" y2="574" stroke="#334155" stroke-width="4.0" stroke-linecap="round"/>
+  <rect x="932" y="146" width="34" height="440" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="1.4"/>
+  <text x="949" y="163" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#15803d" text-anchor="middle">PE</text>
+  <line x1="949" y1="171" x2="949" y2="574" stroke="#15803d" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="6,4"/>
+  <line x1="750" y1="200" x2="834" y2="200" stroke="#dc2626" stroke-width="3.0" stroke-linecap="round"/>
+  <circle cx="834" cy="200" r="5" fill="#dc2626"/>
+  <line x1="750" y1="240" x2="896" y2="240" stroke="#334155" stroke-width="3.0" stroke-linecap="round"/>
+  <circle cx="896" cy="240" r="5" fill="#334155"/>
+  <polyline points="400,415 949,415" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4"/>
+  <circle cx="949" cy="415" r="4.5" fill="#15803d"/>
+  <circle cx="834" cy="160" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="160" x2="976" y2="160" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="151" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="160" x2="1032" y2="160" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="147" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU1 (1A)</text>
+  <line x1="1032" y1="160" x2="1065" y2="160" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="175" r="4.2" fill="#334155"/>
+  <line x1="896" y1="175" x2="1065" y2="175" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="140" width="495" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="1080" y="159" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">A1: Контроллер ПЛК Waveshare ESP32-S3-POE-ETH-8DI-8RO</text>
+  <text x="1080" y="176" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">X_PWR(WJ142V) → клеммы 7~36V (+ / -) и DGND • ~4–6 Вт • БЕЗ PoE</text>
+  <circle cx="834" cy="224" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="224" x2="976" y2="224" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="215" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="224" x2="1032" y2="224" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU8 (1A)</text>
+  <line x1="1032" y1="224" x2="1065" y2="224" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="239" r="4.2" fill="#334155"/>
+  <line x1="896" y1="239" x2="1065" y2="239" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="204" width="495" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="1080" y="223" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">Роутер MikroTik (питание 24 В DC, вход 12–28 В)</text>
+  <text x="1080" y="240" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">X_PWR(WJ142V) → питание внешнего роутера MikroTik от БП шкафа (~5–7 Вт)</text>
+  <circle cx="834" cy="288" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="288" x2="976" y2="288" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="279" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="288" x2="1032" y2="288" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="275" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU6 (0.5A)</text>
+  <line x1="1032" y1="288" x2="1065" y2="288" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="303" r="4.2" fill="#334155"/>
+  <line x1="896" y1="303" x2="1065" y2="303" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="268" width="495" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="1080" y="287" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">SW1: Коммутатор в шкафу MyPads 5*100Mb (DIN-рейка)</text>
+  <text x="1080" y="304" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">X_PWR(WJ142V) → питание =24 В DC • 5×100BASE-TX без PoE (~2 Вт)</text>
+  <circle cx="834" cy="352" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="352" x2="976" y2="352" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="343" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="352" x2="1032" y2="352" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="339" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU2 (1A)</text>
+  <line x1="1032" y1="352" x2="1065" y2="352" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="367" r="4.2" fill="#334155"/>
+  <line x1="896" y1="367" x2="1065" y2="367" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="332" width="495" height="50" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="1080" y="351" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">Экран HMI 10.1&quot; (через U1: DC-DC 24В → 5В у двери)</text>
+  <text x="1080" y="368" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">X_PWR(WJ142V) → жгут двери 24В → 5В на ESP32-P4-NANO + LCD (~8 Вт)</text>
+  <circle cx="834" cy="416" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="416" x2="976" y2="416" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="407" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="416" x2="1032" y2="416" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="403" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU3 (0.5A)</text>
+  <line x1="1032" y1="416" x2="1065" y2="416" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="431" r="4.2" fill="#334155"/>
+  <line x1="896" y1="431" x2="1065" y2="431" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="396" width="495" height="50" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="1080" y="415" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">A2: Модуль АЦП Waveshare Modbus RTU Analog Input 8CH</text>
+  <text x="1080" y="432" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">X_PWR(WJ142V) → клеммы VIN (7~36V) / GND • Slave 1 на RS-485 (~1.5 Вт)</text>
+  <circle cx="834" cy="480" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="480" x2="976" y2="480" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="471" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="480" x2="1032" y2="480" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="467" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU4 (0.5A)</text>
+  <line x1="1032" y1="480" x2="1065" y2="480" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="495" r="4.2" fill="#334155"/>
+  <line x1="896" y1="495" x2="1065" y2="495" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="460" width="495" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="1080" y="479" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">→ ОТДЕЛЬНАЯ ПЛАТА №2 «X_AI» (разводка датчиков 4–20 мА)</text>
+  <text x="1080" y="496" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">Межплатный жгут (+24V_AI, 0V24, PE) на Плату №2 (8 кан. AI1..AI8 — см. Лист 6)</text>
+  <circle cx="834" cy="544" r="4.2" fill="#dc2626"/>
+  <line x1="834" y1="544" x2="976" y2="544" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <rect x="982" y="535" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="976" y1="544" x2="1032" y2="544" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1004" y="531" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU5 (0.5A)</text>
+  <line x1="1032" y1="544" x2="1065" y2="544" stroke="#dc2626" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="896" cy="559" r="4.2" fill="#334155"/>
+  <line x1="896" y1="559" x2="1065" y2="559" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1065" y="524" width="495" height="50" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="1080" y="543" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0f172a" text-anchor="start">Оптопары входов ПЛК (+24V_DI → COM) и Плата/секция DI</text>
+  <text x="1080" y="560" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#334155" text-anchor="start">X_PWR(WJ142V) → питание сухих контактов уровней DI1..4, E-STOP (DI5), УПП DI6..8</text>
+  <rect x="430" y="608" width="330" height="200" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+  <rect x="430" y="608" width="330" height="34" rx="8" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="595" y="630" font-family="Inter, -apple-system, Arial, sans-serif" font-size="14.2" font-weight="700" fill="#ffffff" text-anchor="middle">G2: MEAN WELL MDR-40-5 (30 Вт)</text>
+  <text x="595" y="656" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.8" font-weight="600" fill="#0f172a" text-anchor="middle">Вход: 100–240 VAC 1.1A  |  Выход: =5 В DC, 6.0 А</text>
+  <text x="595" y="675" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#92400e" text-anchor="middle">Выставить +V ADJ = 5.10..5.15 В до подключения платы (НЕ &gt; 5.25 В!)</text>
+  <circle cx="445" cy="640" r="4.5" fill="#f8fafc" stroke="#b91c1c" stroke-width="1.6"/>
+  <line x1="442.5" y1="642.5" x2="447.5" y2="637.5" stroke="#b91c1c" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="454" y="644" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="start">L</text>
+  <circle cx="445" cy="665" r="4.5" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.6"/>
+  <line x1="442.5" y1="667.5" x2="447.5" y2="662.5" stroke="#1d4ed8" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="454" y="669" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">N</text>
+  <circle cx="445" cy="690" r="4.5" fill="#f8fafc" stroke="#15803d" stroke-width="1.6"/>
+  <line x1="442.5" y1="692.5" x2="447.5" y2="687.5" stroke="#15803d" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="454" y="694" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#15803d" text-anchor="start">PE</text>
+  <circle cx="745" cy="695" r="4.5" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+  <line x1="742.5" y1="697.5" x2="747.5" y2="692.5" stroke="#d97706" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="736" y="699" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="end">+V (1,2)</text>
+  <circle cx="745" cy="732" r="4.5" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <line x1="742.5" y1="734.5" x2="747.5" y2="729.5" stroke="#475569" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="736" y="736" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="end">-V (3,4)</text>
+  <circle cx="745" cy="770" r="4.5" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <line x1="742.5" y1="772.5" x2="747.5" y2="767.5" stroke="#059669" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="736" y="774" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="end">DC OK (o/o)</text>
+  <text x="448" y="795" font-family="Inter, -apple-system, Arial, sans-serif" font-size="10.6" font-weight="normal" fill="#475569" text-anchor="start">Сухой контакт DC OK (30В/1А): замкнут при норме 5В</text>
+  <line x1="750" y1="695" x2="965" y2="695" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+  <rect x="971" y="686" width="44" height="18" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="965" y1="695" x2="1021" y2="695" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="993" y="682" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">FU7 (5A)</text>
+  <line x1="1021" y1="695" x2="1065" y2="695" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="750" y1="732" x2="1065" y2="732" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="865" y="686" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">XT3: +5.1V (2×0.75 мм²)</text>
+  <text x="865" y="749" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">XT3: 0V5 (отдельно от плат 24В!)</text>
+  <rect x="1065" y="645" width="495" height="128" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+  <text x="1085" y="672" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#0f172a" text-anchor="start">A4: СЕРВЕР ORANGE PI 5 (RK3588S, NVMe SSD, ro-server.local)</text>
+  <text x="1085" y="693" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="600" fill="#92400e" text-anchor="start">• Питание СТРОГО фиксированные 5 В DC (≥4 А) в нижний порт Type-C Power!</text>
+  <text x="1085" y="713" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#334155" text-anchor="start">• Вынесено с платы 24 В X_PWR на отдельный клеммник XT3 (защита от 24 В!)</text>
+  <text x="1085" y="733" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#334155" text-anchor="start">• Изолирован от промышленной шины 24 В (защита от помех контакторов)</text>
+  <text x="1085" y="753" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.3" font-weight="600" fill="#1e3a8a" text-anchor="start">• Стек: Mosquitto (:1883) • Telegraf • InfluxDB (:8086, учёт кВт·ч) • OTA (:8088)</text>
+  <rect x="40" y="835" width="1520" height="220" rx="8" fill="#f8fafc" stroke="#15803d" stroke-width="1.8"/>
+  <text x="60" y="862" font-family="Inter, -apple-system, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14532d" text-anchor="start">ПРИБОРНАЯ ЛИНИЯ ~230 В AC ОТ АВТОМАТА QF3 (ВИНТОВОЙ КЛЕММНИК XT1) И ТРЁХФАЗНЫЙ ВВОДНОЙ СЧЁТЧИК KWS-306L</text>
+  <polyline points="185,487 185,892 140,892" fill="none" stroke="#b91c1c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+  <line x1="80" y1="892" x2="1480" y2="892" stroke="#b91c1c" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="80" y1="907" x2="1480" y2="907" stroke="#1d4ed8" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="80" y1="922" x2="1480" y2="922" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="6,4"/>
+  <circle cx="120" cy="892" r="3.5" fill="#b91c1c"/>
+  <circle cx="140" cy="907" r="3.5" fill="#1d4ed8"/>
+  <circle cx="160" cy="922" r="3.5" fill="#15803d"/>
+  <line x1="120" y1="892" x2="120" y2="942" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="140" y1="907" x2="140" y2="942" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="160" y1="922" x2="160" y2="942" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <rect x="80" y="942" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+  <text x="94" y="966" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P1: Расходомер УРЖ2КМ (Slave 2)</text>
+  <text x="94" y="988" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Питание: ~220/230 В AC, 50 Гц, ≤ 4 ВА</text>
+  <text x="94" y="1010" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">4 канала расхода Q1..Q4 • Исп. А (с RS-485 Х7)</text>
+  <circle cx="500" cy="892" r="3.5" fill="#b91c1c"/>
+  <circle cx="520" cy="907" r="3.5" fill="#1d4ed8"/>
+  <circle cx="540" cy="922" r="3.5" fill="#15803d"/>
+  <line x1="500" y1="892" x2="500" y2="942" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="520" y1="907" x2="520" y2="942" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="540" y1="922" x2="540" y2="942" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <rect x="460" y="942" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+  <text x="474" y="966" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P2: СЛ21-201-100Т (Slave 10)</text>
+  <text x="474" y="988" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Питание: ~220 ± 25 В AC, 50 Гц, ≤ 5 Вт</text>
+  <text x="474" y="1010" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">2 датчика ДЭТ9-100Т: σ1 (исходная) + σ2 (пермеат 1 ст.)</text>
+  <circle cx="880" cy="892" r="3.5" fill="#b91c1c"/>
+  <circle cx="900" cy="907" r="3.5" fill="#1d4ed8"/>
+  <circle cx="920" cy="922" r="3.5" fill="#15803d"/>
+  <line x1="880" y1="892" x2="880" y2="942" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="900" y1="907" x2="900" y2="942" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="920" y1="922" x2="920" y2="942" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <rect x="840" y="942" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+  <text x="854" y="966" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P3: СЛ21-101-100Т (Slave 11)</text>
+  <text x="854" y="988" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Питание: ~220 ± 25 В AC, 50 Гц, ≤ 5 Вт</text>
+  <text x="854" y="1010" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">1 датчик ДЭТ9-100Т: σ3 (пермеат 2 ст., всего 3 датч.)</text>
+  <circle cx="1260" cy="892" r="3.5" fill="#b91c1c"/>
+  <circle cx="1280" cy="907" r="3.5" fill="#1d4ed8"/>
+  <circle cx="1300" cy="922" r="3.5" fill="#15803d"/>
+  <line x1="1260" y1="892" x2="1260" y2="942" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="1280" y1="907" x2="1280" y2="942" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="1300" y1="922" x2="1300" y2="942" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <rect x="1220" y="942" width="340" height="92" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+  <text x="1234" y="966" font-family="Inter, -apple-system, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">P4: KWS-306L (Slave 20, 3ф ввод)</text>
+  <text x="1234" y="988" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#15803d" text-anchor="start">Ввод сети 3ф ~380/220 В (L1, L2, L3, N)</text>
+  <text x="1234" y="1010" font-family="Inter, -apple-system, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start">1 счётчик: входные показатели по 3 фазам + учёт кВт·ч</text>
 </svg>

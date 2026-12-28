@@ -363,9 +363,9 @@ static esp_err_t pulse_do_post_handler(httpd_req_t *req)
     if (duration_ms > 3000) duration_ms = 3000;
 
     int fb_di = 0;
-    if (ch == BOARD_DO_PUMP_FEED)        fb_di = BOARD_DI_PUMP1_CONFIRM; /* DI6 */
-    else if (ch == BOARD_DO_PUMP_STAGE1) fb_di = BOARD_DI_PUMP2_CONFIRM; /* DI7 */
-    else if (ch == BOARD_DO_PUMP_STAGE2) fb_di = BOARD_DI_PUMP3_CONFIRM; /* DI8 */
+    if (ch == BOARD_DO_PUMP_FEED)        fb_di = BOARD_DI_PUMP1_CONF; /* DI6 */
+    else if (ch == BOARD_DO_PUMP_STAGE1) fb_di = BOARD_DI_PUMP2_CONF; /* DI7 */
+    else if (ch == BOARD_DO_PUMP_STAGE2) fb_di = BOARD_DI_PUMP3_CONF; /* DI8 */
 
     uint8_t pulse_mask = (uint8_t)(1u << (ch - 1));
     int64_t t_start_us = esp_timer_get_time();
